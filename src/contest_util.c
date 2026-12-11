@@ -121,7 +121,6 @@ struct ContestResults
     u8 *unusedBg; // Allocated/freed, never used
     u8 *tilemapBuffers[4];
     u8 *unused; // Allocated/freed, never used
-    u8 *monIcons;
 };
 
 static EWRAM_DATA struct ContestResults *sContestResults = NULL;
@@ -1088,9 +1087,7 @@ static void LoadContestMonIcon(enum Species species, u8 monIndex, u8 srcOffset, 
     u16 var0, var1;
 
     iconPtr = GetMonIconPtr(species, personality);
-    RlFastUncomp(iconPtr, sContestResults->monIcons + monIndex * 0x200, srcOffset, 0x200);
-
-    iconPtr = (sContestResults->monIcons + monIndex * 0x200) + 0x80;
+    iconPtr += srcOffset * 0x200 + 0x80;
     if (useDmaNow)
     {
         RequestDma3Copy(iconPtr, (void *)BG_CHAR_ADDR(1) + monIndex * 0x200, 0x180, 1);
@@ -1868,7 +1865,6 @@ static void AllocContestResults(void)
     sContestResults->tilemapBuffers[2] = AllocZeroed(BG_SCREEN_SIZE);
     sContestResults->tilemapBuffers[3] = AllocZeroed(BG_SCREEN_SIZE);
     sContestResults->unused = AllocZeroed(0x1000);
-    sContestResults->monIcons = AllocZeroed(CONTESTANT_COUNT * 0x200);
     AllocateMonSpritesGfx();
 }
 
@@ -1882,7 +1878,6 @@ static void FreeContestResults(void)
     FREE_AND_SET_NULL(sContestResults->tilemapBuffers[2]);
     FREE_AND_SET_NULL(sContestResults->tilemapBuffers[3]);
     FREE_AND_SET_NULL(sContestResults->unused);
-    FREE_AND_SET_NULL(sContestResults->monIcons);
     FREE_AND_SET_NULL(sContestResults);
     FreeMonSpritesGfx();
 }
@@ -1950,7 +1945,7 @@ void GiveMonContestRibbon(void)
     {
         ribbonData++;
         SetMonData(mon, ribbon, &ribbonData);
-        if (GetMonData(mon, MON_DATA_RIBBON_COUNT) > NUM_CUTIES_RIBBONS)
+        if (GetRibbonCount(mon) > NUM_CUTIES_RIBBONS)
             TryPutSpotTheCutiesOnAir(mon, ribbon);
     }
 }
@@ -2451,7 +2446,7 @@ bool8 GiveMonArtistRibbon(void)
     {
         hasArtistRibbon = 1;
         SetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_ARTIST_RIBBON, &hasArtistRibbon);
-        if (GetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_RIBBON_COUNT) > NUM_CUTIES_RIBBONS)
+        if (GetRibbonCount(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex]) > NUM_CUTIES_RIBBONS)
             TryPutSpotTheCutiesOnAir(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_ARTIST_RIBBON);
 
         return TRUE;

@@ -1,6 +1,5 @@
 #include "global.h"
 #include "dma3.h"
-#include "decompress.h"
 
 #define MAX_DMA_REQUESTS 128
 
@@ -11,17 +10,11 @@
 
 struct Dma3Request
 {
-    union
-    {
-        const u8 *src;
-        u32 value;
-    };
+    const u8 *src;
     u8 *dest;
     u16 size;
-    u16 frame:8;
-    u16 mode:3;
-    bool16 compressedFast:1;
-    u16 unused:4;
+    u16 mode;
+    u32 value;
 };
 
 static struct Dma3Request sDma3Requests[MAX_DMA_REQUESTS];
@@ -41,8 +34,6 @@ void ClearDma3Requests(void)
         sDma3Requests[i].size = 0;
         sDma3Requests[i].src = NULL;
         sDma3Requests[i].dest = NULL;
-        sDma3Requests[i].compressedFast = FALSE;
-        sDma3Requests[i].frame = 0;
     }
 
     sDma3ManagerLocked = FALSE;
@@ -58,7 +49,7 @@ void ProcessDma3Requests(void)
     bytesTransferred = 0;
 
     // as long as there are DMA requests to process (unless size or vblank is an issue), do not exit
-    while (sDma3Requests[sDma3RequestCursor].dest != NULL)
+    while (sDma3Requests[sDma3RequestCursor].size != 0)
     {
         bytesTransferred += sDma3Requests[sDma3RequestCursor].size;
 
@@ -70,15 +61,9 @@ void ProcessDma3Requests(void)
         switch (sDma3Requests[sDma3RequestCursor].mode)
         {
         case DMA_REQUEST_COPY32: // regular 32-bit copy
-            if (sDma3Requests[sDma3RequestCursor].compressedFast)
-                RlFastUncomp(sDma3Requests[sDma3RequestCursor].src,
-                                sDma3Requests[sDma3RequestCursor].dest,
-                                sDma3Requests[sDma3RequestCursor].frame,
-                                sDma3Requests[sDma3RequestCursor].size);
-            else
-                Dma3CopyLarge32_(sDma3Requests[sDma3RequestCursor].src,
-                                 sDma3Requests[sDma3RequestCursor].dest,
-                                 sDma3Requests[sDma3RequestCursor].size);
+            Dma3CopyLarge32_(sDma3Requests[sDma3RequestCursor].src,
+                             sDma3Requests[sDma3RequestCursor].dest,
+                             sDma3Requests[sDma3RequestCursor].size);
             break;
         case DMA_REQUEST_FILL32: // repeat a single 32-bit value across RAM
             Dma3FillLarge32_(sDma3Requests[sDma3RequestCursor].value,
@@ -86,15 +71,9 @@ void ProcessDma3Requests(void)
                              sDma3Requests[sDma3RequestCursor].size);
             break;
         case DMA_REQUEST_COPY16:    // regular 16-bit copy
-            if (sDma3Requests[sDma3RequestCursor].compressedFast)
-                RlFastUncomp(sDma3Requests[sDma3RequestCursor].src,
-                                sDma3Requests[sDma3RequestCursor].dest,
-                                sDma3Requests[sDma3RequestCursor].frame,
-                                sDma3Requests[sDma3RequestCursor].size);
-            else
-                Dma3CopyLarge16_(sDma3Requests[sDma3RequestCursor].src,
-                                 sDma3Requests[sDma3RequestCursor].dest,
-                                 sDma3Requests[sDma3RequestCursor].size);
+            Dma3CopyLarge16_(sDma3Requests[sDma3RequestCursor].src,
+                             sDma3Requests[sDma3RequestCursor].dest,
+                             sDma3Requests[sDma3RequestCursor].size);
             break;
         case DMA_REQUEST_FILL16: // repeat a single 16-bit value across RAM
             Dma3FillLarge16_(sDma3Requests[sDma3RequestCursor].value,
@@ -109,18 +88,12 @@ void ProcessDma3Requests(void)
         sDma3Requests[sDma3RequestCursor].size = 0;
         sDma3Requests[sDma3RequestCursor].mode = 0;
         sDma3Requests[sDma3RequestCursor].value = 0;
-        sDma3Requests[sDma3RequestCursor].compressedFast = FALSE;
 
         sDma3RequestCursor = INCREMENT_OR_WRAP(sDma3RequestCursor, MAX_DMA_REQUESTS); // loop back to the first DMA request
     }
 }
 
 s16 RequestDma3Copy(const void *src, void *dest, u16 size, u32 mode)
-{
-    return RequestDma3CopyComp(src, dest, size, mode, FALSE, 0);
-}
-
-s16 RequestDma3CopyComp(const void *src, void *dest, u16 size, u32 mode, bool8 compressedFast, u8 frame)
 {
     int cursor;
     int i = 0;
@@ -130,13 +103,11 @@ s16 RequestDma3CopyComp(const void *src, void *dest, u16 size, u32 mode, bool8 c
 
     while (i < MAX_DMA_REQUESTS)
     {
-        if (sDma3Requests[cursor].dest == NULL) // an empty request was found.
+        if (sDma3Requests[cursor].size == 0) // an empty request was found.
         {
             sDma3Requests[cursor].src = src;
             sDma3Requests[cursor].dest = dest;
             sDma3Requests[cursor].size = size;
-            sDma3Requests[cursor].compressedFast = compressedFast;
-            sDma3Requests[cursor].frame = frame;
 
             if (mode == 1)
                 sDma3Requests[cursor].mode = DMA_REQUEST_COPY32;
@@ -164,14 +135,12 @@ s16 RequestDma3Fill(s32 value, void *dest, u16 size, u32 mode)
 
     while (i < MAX_DMA_REQUESTS)
     {
-        if (sDma3Requests[cursor].dest == NULL) // an empty request was found.
+        if (sDma3Requests[cursor].size == 0) // an empty request was found.
         {
             sDma3Requests[cursor].dest = dest;
             sDma3Requests[cursor].size = size;
             sDma3Requests[cursor].mode = mode;
             sDma3Requests[cursor].value = value;
-            sDma3Requests[cursor].compressedFast = FALSE;
-            sDma3Requests[cursor].frame = 0;
 
             if (mode == 1)
                 sDma3Requests[cursor].mode = DMA_REQUEST_FILL32;
@@ -197,7 +166,7 @@ s16 CheckForSpaceForDma3Request(s16 index)
     {
         while (i < MAX_DMA_REQUESTS)
         {
-            if (sDma3Requests[i].dest != NULL)
+            if (sDma3Requests[i].size != 0)
                 return -1;
             i++;
         }
@@ -205,7 +174,7 @@ s16 CheckForSpaceForDma3Request(s16 index)
     }
     else  // check the specified request
     {
-        if (sDma3Requests[index].dest != NULL)
+        if (sDma3Requests[index].size != 0)
             return -1;
         return 0;
     }

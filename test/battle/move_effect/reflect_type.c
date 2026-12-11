@@ -1,13 +1,9 @@
 #include "global.h"
 #include "test/battle.h"
 
-ASSUMPTIONS
+SINGLE_BATTLE_TEST("Reflect Type does not affect any of Arceus' forms")
 {
-    ASSUME(GetMoveEffect(MOVE_REFLECT_TYPE) == EFFECT_REFLECT_TYPE);
-}
-
-SINGLE_BATTLE_TEST("Reflect Type fails for every Arceus form when it is the user")
-{
+    u32 j;
     static const enum Species sArceusFormSpeciesIdTable[] = {
         SPECIES_ARCEUS,
         SPECIES_ARCEUS_FIGHTING,
@@ -30,27 +26,25 @@ SINGLE_BATTLE_TEST("Reflect Type fails for every Arceus form when it is the user
     };
     enum Species species = SPECIES_NONE;
 
-    for (u32 j = 0; j < ARRAY_COUNT(sArceusFormSpeciesIdTable); j++)
+    for (j = 0; j < ARRAY_COUNT(sArceusFormSpeciesIdTable); j++)
     {
         PARAMETRIZE { species = sArceusFormSpeciesIdTable[j]; }
     }
 
     GIVEN {
-        PLAYER(species) { Ability(ABILITY_MULTITYPE); }
-        OPPONENT(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(species);
     } WHEN {
         TURN { MOVE(player, MOVE_REFLECT_TYPE); }
     } SCENE {
-        NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_REFLECT_TYPE, player);
-    } THEN {
-        EXPECT_EQ(player->types[0], GetSpeciesType(player->species, 0));
-        EXPECT_EQ(player->types[1], GetSpeciesType(player->species, 1));
-        EXPECT_EQ(player->types[2], TYPE_MYSTERY);
+        MESSAGE("Wobbuffet used Reflect Type!");
+        MESSAGE("But it failed!");
     }
 }
 
-SINGLE_BATTLE_TEST("Reflect Type fails for every Silvally form when it is the user")
+SINGLE_BATTLE_TEST("Reflect Type does not affect any of Silvally's forms")
 {
+    u32 j;
     static const enum Species sSilvallyFormSpeciesIdTable[] = {
         SPECIES_SILVALLY,
         SPECIES_SILVALLY_FIGHTING,
@@ -73,22 +67,19 @@ SINGLE_BATTLE_TEST("Reflect Type fails for every Silvally form when it is the us
     };
     enum Species species = SPECIES_NONE;
 
-    for (u32 j = 0; j < ARRAY_COUNT(sSilvallyFormSpeciesIdTable); j++)
+    for (j = 0; j < ARRAY_COUNT(sSilvallyFormSpeciesIdTable); j++)
     {
         PARAMETRIZE { species = sSilvallyFormSpeciesIdTable[j]; }
     }
 
     GIVEN {
-        PLAYER(species) { Ability(ABILITY_RKS_SYSTEM); }
-        OPPONENT(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(species);
     } WHEN {
         TURN { MOVE(player, MOVE_REFLECT_TYPE); }
     } SCENE {
-        NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_REFLECT_TYPE, player);
-    } THEN {
-        EXPECT_EQ(player->types[0], GetSpeciesType(player->species, 0));
-        EXPECT_EQ(player->types[1], GetSpeciesType(player->species, 1));
-        EXPECT_EQ(player->types[2], TYPE_MYSTERY);
+        MESSAGE("Wobbuffet used Reflect Type!");
+        MESSAGE("But it failed!");
     }
 }
 
@@ -99,8 +90,6 @@ SINGLE_BATTLE_TEST("Reflect Type fails if the target has no types")
         ASSUME(GetSpeciesType(SPECIES_ARCANINE, 1) == TYPE_FIRE);
         ASSUME(GetSpeciesType(SPECIES_POLIWRATH, 0) == TYPE_WATER);
         ASSUME(GetSpeciesType(SPECIES_POLIWRATH, 1) == TYPE_FIGHTING);
-        ASSUME(GetMoveEffect(MOVE_BURN_UP) == EFFECT_FAIL_IF_NOT_ARG_TYPE);
-        ASSUME(IsMoveEffectRemoveSpeciesType(MOVE_BURN_UP, MOVE_EFFECT_REMOVE_ARG_TYPE, TYPE_FIRE) == TRUE);
         PLAYER(SPECIES_ARCANINE);
         OPPONENT(SPECIES_POLIWRATH);
     } WHEN {
@@ -109,7 +98,8 @@ SINGLE_BATTLE_TEST("Reflect Type fails if the target has no types")
         MESSAGE("Arcanine used Burn Up!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_BURN_UP, player);
         HP_BAR(opponent);
-        NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_REFLECT_TYPE, opponent);
+        MESSAGE("Arcanine burned itself out!");
+        MESSAGE("The opposing Poliwrath used Reflect Type!");
         MESSAGE("But it failed!");
     }
 }
@@ -165,10 +155,6 @@ SINGLE_BATTLE_TEST("Reflect Type defaults to Normal type for the user's 1st and 
         ASSUME(GetSpeciesType(SPECIES_WOBBUFFET, 1) == TYPE_PSYCHIC);
         ASSUME(GetSpeciesType(SPECIES_ARCANINE, 0) == TYPE_FIRE);
         ASSUME(GetSpeciesType(SPECIES_ARCANINE, 1) == TYPE_FIRE);
-        ASSUME(GetMoveEffect(MOVE_BURN_UP) == EFFECT_FAIL_IF_NOT_ARG_TYPE);
-        ASSUME(IsMoveEffectRemoveSpeciesType(MOVE_BURN_UP, MOVE_EFFECT_REMOVE_ARG_TYPE, TYPE_FIRE) == TRUE);
-        ASSUME(GetMoveEffect(MOVE_FORESTS_CURSE) == EFFECT_THIRD_TYPE);
-        ASSUME(GetMoveArgType(MOVE_FORESTS_CURSE) == TYPE_GRASS);
         PLAYER(SPECIES_WOBBUFFET);
         OPPONENT(SPECIES_ARCANINE);
     } WHEN {
@@ -216,13 +202,14 @@ SINGLE_BATTLE_TEST("Reflect Type fails if the user is Terastallized")
 SINGLE_BATTLE_TEST("Reflect Type succeeds against a Terastallized target and copies its Tera type")
 {
     GIVEN {
-        ASSUME(!IsSpeciesOfType(SPECIES_POLIWRATH, TYPE_NORMAL));
+        ASSUME(GetSpeciesType(SPECIES_POLIWRATH, 0) != TYPE_NORMAL);
+        ASSUME(GetSpeciesType(SPECIES_POLIWRATH, 1) != TYPE_NORMAL);
         PLAYER(SPECIES_ARCANINE) { TeraType(TYPE_NORMAL); }
         OPPONENT(SPECIES_POLIWRATH);
     } WHEN {
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_TERA); MOVE(opponent, MOVE_REFLECT_TYPE); }
     } SCENE {
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_REFLECT_TYPE, opponent);
+        MESSAGE("The opposing Poliwrath used Reflect Type!");
     } THEN {
         EXPECT_EQ(opponent->types[0], TYPE_NORMAL);
         EXPECT_EQ(opponent->types[1], TYPE_NORMAL);

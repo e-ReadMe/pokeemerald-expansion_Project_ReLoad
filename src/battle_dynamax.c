@@ -75,21 +75,23 @@ bool32 CanDynamax(enum BattlerId battler)
     enum Species species = GetBattlerVisualSpecies(battler);
     enum HoldEffect holdEffect = GetBattlerHoldEffectIgnoreNegation(battler);
 
-    if (!HasAnyBattleFlags(BATTLE_TYPE_TRAINER) && !IsOnPlayerSide(battler))
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER) && !IsOnPlayerSide(battler))
         return FALSE;
 
     // Check if Player has a Dynamax Band.
     if (!TESTING && (GetBattlerPosition(battler) == B_POSITION_PLAYER_LEFT
-        || (!HasAnyBattleFlags(BATTLE_TYPE_MULTI) && GetBattlerPosition(battler) == B_POSITION_PLAYER_RIGHT)))
+        || (!(gBattleTypeFlags & BATTLE_TYPE_MULTI) && GetBattlerPosition(battler) == B_POSITION_PLAYER_RIGHT)))
     {
-        if (!HasPlayerUnlockedGimmick(GIMMICK_DYNAMAX))
+        if (!CheckBagHasItem(ITEM_DYNAMAX_BAND, 1))
             return FALSE;
         if (B_FLAG_DYNAMAX_BATTLE == 0 || (B_FLAG_DYNAMAX_BATTLE != 0 && !FlagGet(B_FLAG_DYNAMAX_BATTLE)))
             return FALSE;
     }
 
     // Check if species isn't allowed to Dynamax.
-    if (gSpeciesInfo[species].isDynamaxBanned)
+    if (GET_BASE_SPECIES_ID(species) == SPECIES_ZACIAN
+        || GET_BASE_SPECIES_ID(species) == SPECIES_ZAMAZENTA
+        || GET_BASE_SPECIES_ID(species) == SPECIES_ETERNATUS)
         return FALSE;
 
     // Check if Trainer has already Dynamaxed.
@@ -109,7 +111,7 @@ bool32 CanDynamax(enum BattlerId battler)
         return FALSE;
 
     // TODO: Cannot Dynamax in a Max Raid if you don't have Dynamax Energy.
-    // if (HasAnyBattleFlags(BATTLE_TYPE_RAID) && gBattleStruct->raid.dynamaxEnergy != battler)
+    // if (gBattleTypeFlags & BATTLE_TYPE_RAID && gBattleStruct->raid.dynamaxEnergy != battler)
     //    return FALSE;
 
     // No checks failed, all set!

@@ -2386,9 +2386,11 @@ bool32 ObjectEventInteractionWaterBerryTree(void)
     if (OW_BERRY_MOISTURE)
     {
         tree->moistureLevel = 100;
-        if (!OW_BERRY_ALWAYS_WATERABLE)
-            AddTreeBonus(tree, GetWaterBonusByBerryType(tree->berry));
-        return TRUE;
+        if (OW_BERRY_ALWAYS_WATERABLE)
+        {
+            return TRUE;
+        }
+        AddTreeBonus(tree, GetWaterBonusByBerryType(tree->berry));
     }
 
     switch (tree->stage)
@@ -2449,7 +2451,6 @@ bool32 BerryTreeGrow(struct BerryTree *tree)
         return FALSE;
     case BERRY_STAGE_FLOWERING:
         tree->berryYield = CalcBerryYield(tree);
-        [[fallthrough]];
     case BERRY_STAGE_PLANTED:
     case BERRY_STAGE_SPROUTED:
     case BERRY_STAGE_TRUNK:
@@ -2666,20 +2667,23 @@ static u8 CalcBerryYieldInternal(u16 max, u16 min, u8 water)
     u32 rand;
     u32 extraYield;
 
-    if (water == 0)
+    if (water == 0 || OW_BERRY_MOISTURE)
+    {
         return min;
-
-    randMin = (max - min) * (water - 1);
-    randMax = (max - min) * (water);
-    rand = randMin + Random() % (randMax - randMin + 1);
-
-    // Round upwards
-    if ((rand % NUM_WATER_STAGES) >= NUM_WATER_STAGES / 2)
-        extraYield = rand / NUM_WATER_STAGES + 1;
+    }
     else
-        extraYield = rand / NUM_WATER_STAGES;
-    return extraYield + min;
+    {
+        randMin = (max - min) * (water - 1);
+        randMax = (max - min) * (water);
+        rand = randMin + Random() % (randMax - randMin + 1);
 
+        // Round upwards
+        if ((rand % NUM_WATER_STAGES) >= NUM_WATER_STAGES / 2)
+            extraYield = rand / NUM_WATER_STAGES + 1;
+        else
+            extraYield = rand / NUM_WATER_STAGES;
+        return extraYield + min;
+    }
 }
 
 static u8 CalcBerryYield(struct BerryTree *tree)
@@ -2687,16 +2691,17 @@ static u8 CalcBerryYield(struct BerryTree *tree)
     const struct BerryInfo *berryInfo = GetBerryInfo(tree->berry);
     u8 min = tree->berryYield;
     u8 max = berryInfo->maxYield;
-
+    u8 result;
     if (OW_BERRY_MULCH_USAGE && (tree->mulch == ITEM_TO_MULCH(ITEM_RICH_MULCH) || tree->mulch == ITEM_TO_MULCH(ITEM_AMAZE_MULCH)))
         min += 2;
     if (!(OW_BERRY_MOISTURE && OW_BERRY_ALWAYS_WATERABLE))
         min += berryInfo->minYield;
     if (min >= max)
-        return max;
-    if (OW_BERRY_MOISTURE)//A bonus is instead given each time the berry is watered
-        return min;
-    return CalcBerryYieldInternal(max, min, BerryTreeGetNumStagesWatered(tree));
+        result = max;
+    else
+        result = CalcBerryYieldInternal(max, min, BerryTreeGetNumStagesWatered(tree));
+
+    return result;
 }
 
 static u32 GetBerryTreeAge(u8 id, u8 stage)
@@ -2792,9 +2797,10 @@ void ObjectEventInteractionGetBerryCountString(void)
     gSpecialVar_0x8006 = BerryTypeToItemId(berry);
     CopyItemNameHandlePlural(gSpecialVar_0x8006, gStringVar1, count);
     berry = GetTreeMutationValue(treeId);
-    if (berry != BERRY_ID_NONE)
+    if (berry > 0)
     {
-        StringCopy(gStringVar3, GetItemName(BerryTypeToItemId(berry)));
+        count = 1;
+        CopyItemNameHandlePlural(gSpecialVar_0x8006, gStringVar3, count);
         gSpecialVar_Result = TRUE;
     }
     else
@@ -3030,15 +3036,15 @@ static u8 GetTreeMutationValue(u8 id)
     struct BerryTree *tree = GetBerryTreeInfo(id);
     union TreeMutation myMutation;
     if (tree->stopGrowth) // Pre-generated trees shouldn't have mutations
-        return BERRY_ID_NONE;
+        return 0;
     myMutation.asField.a = tree->mutationA;
     myMutation.asField.b = tree->mutationB;
     myMutation.asField.unused = 0;
     if (myMutation.value == 0) // no mutation
-        return BERRY_ID_NONE;
+        return 0;
     return sBerryMutations[myMutation.value - 1][2];
 #else
-    return BERRY_ID_NONE;
+    return 0;
 #endif
 }
 
@@ -3106,18 +3112,25 @@ static void TryForPests(struct BerryTree *tree)
         tree->pests = TRUE;
 }
 
-#if OW_BERRY_MOISTURE
-#define tenthsOfBonus watered
-#else
-#define tenthsOfBonus moistureLevel
-#endif
-
 static void AddTreeBonus(struct BerryTree *tree, u8 bonus)
 {
-    if (tree->tenthsOfBonus < 10) // use watered or moistureLevel field to save track of intermediate bonuses
-        bonus += tree->tenthsOfBonus;
-    tree->tenthsOfBonus = bonus % 10;
-    bonus /= 10;
-
-    tree->berryYield = min(bonus + tree->berryYield, GetBerryInfo(tree->berry)->maxYield);
+    if (OW_BERRY_MOISTURE) // use watered field to save track of intermediate bonuses
+    {
+        tree->watered += bonus;
+        while (tree->watered > 10)
+        {
+            tree->watered -= 10;
+            bonus = tree->berryYield + 1;
+            if (bonus > GetBerryInfo(tree->berry)->maxYield)
+                bonus = GetBerryInfo(tree->berry)->maxYield;
+            tree->berryYield = bonus;
+        }
+    }
+    else
+    {
+        bonus = tree->berryYield + bonus / 10;
+        if (bonus > GetBerryInfo(tree->berry)->maxYield)
+            bonus = GetBerryInfo(tree->berry)->maxYield;
+        tree->berryYield = bonus;
+    }
 }

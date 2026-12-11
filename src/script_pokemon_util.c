@@ -7,7 +7,6 @@
 #include "daycare.h"
 #include "decompress.h"
 #include "event_data.h"
-#include "field_specials.h"
 #include "international_string_util.h"
 #include "item.h"
 #include "link.h"
@@ -45,7 +44,7 @@ void HealPlayerParty(void)
         HealPlayerBoxes();
 
     // Recharge Tera Orb, if possible.
-    if (!IsTeraOrbCharged() && HasPlayerUnlockedGimmick(GIMMICK_TERA))
+    if (!IsTeraOrbCharged() && CheckBagHasItem(ITEM_TERA_ORB, 1))
         FlagSet(B_FLAG_TERA_ORB_CHARGED);
 }
 
@@ -80,7 +79,7 @@ u8 ScriptGiveEgg(enum Species species)
 // TODO verify that this is really always the same output as the script special variant
 u8 HasEnoughMonsForDoubleBattle2(void)
 {
-    return GetMonsStateToDoubles() == PLAYER_HAS_TWO_USABLE_MONS;
+    return GetMonsStateToDoubles() == PLAYER_HAS_TWO_USABLE_MONS; 
 }
 
 void HasEnoughMonsForDoubleBattle(void)
@@ -172,7 +171,7 @@ void CreateScriptedDoubleWildMon(enum Species species1, u8 level1, enum Item ite
     }
 }
 
-void ScriptSetMonMoveSlot(u8 monIndex, enum Move move, enum MoveSlot slot)
+void ScriptSetMonMoveSlot(u8 monIndex, enum Move move, u8 slot)
 {
 // Allows monIndex to go out of bounds of gParties[B_TRAINER_PLAYER]. Doesn't occur in vanilla
 #ifdef BUGFIX
@@ -187,11 +186,11 @@ void ScriptSetMonMoveSlot(u8 monIndex, enum Move move, enum MoveSlot slot)
 
 // Note: When control returns to the event script, gSpecialVar_Result will be
 // TRUE if the party selection was successful.
-void ChoosePartyForBattle(void)
+void ChooseHalfPartyForBattle(void)
 {
     gMain.savedCallback = CB2_ReturnFromChooseHalfParty;
     VarSet(VAR_FRONTIER_FACILITY, FACILITY_MULTI_OR_EREADER);
-    InitChoosePartyForBattle(0);
+    InitChooseHalfPartyForBattle(0);
 }
 
 static void CB2_ReturnFromChooseHalfParty(void)
@@ -212,7 +211,7 @@ static void CB2_ReturnFromChooseHalfParty(void)
 void ChoosePartyForBattleFrontier(void)
 {
     gMain.savedCallback = CB2_ReturnFromChooseBattleFrontierParty;
-    InitChoosePartyForBattle(gSpecialVar_0x8004 + 1);
+    InitChooseHalfPartyForBattle(gSpecialVar_0x8004 + 1);
 }
 
 static void CB2_ReturnFromChooseBattleFrontierParty(void)
@@ -232,33 +231,21 @@ static void CB2_ReturnFromChooseBattleFrontierParty(void)
 
 void ReducePlayerPartyToSelectedMons(void)
 {
-    // No selected party order present - return early
-    if (gSelectedOrderFromParty[0] == 0)
-    {
-        CalculatePlayerPartyCount();
-        return;
-    }
-
-    struct Pokemon party[PARTY_SIZE];
+    struct Pokemon party[MAX_FRONTIER_PARTY_SIZE];
+    int i;
 
     CpuFill32(0, party, sizeof party);
 
     // copy the selected Pokémon according to the order.
-    for (enum PartySlot i = 0; i < PARTY_SIZE; i++)
-    {
+    for (i = 0; i < MAX_FRONTIER_PARTY_SIZE; i++)
         if (gSelectedOrderFromParty[i]) // as long as the order keeps going (did the player select 1 mon? 2? 3?), do not stop
-        {
             party[i] = gParties[B_TRAINER_PLAYER][gSelectedOrderFromParty[i] - 1]; // index is 0 based, not literal
-        }
-    }
 
     CpuFill32(0, gParties[B_TRAINER_PLAYER], sizeof gParties[B_TRAINER_PLAYER]);
 
-    // overwrite with the order copied to.
-    for (enum PartySlot i = 0; i < PARTY_SIZE; i++)
-    {
+    // overwrite the first 4 with the order copied to.
+    for (i = 0; i < MAX_FRONTIER_PARTY_SIZE; i++)
         gParties[B_TRAINER_PLAYER][i] = party[i];
-    }
 
     CalculatePlayerPartyCount();
 }

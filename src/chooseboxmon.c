@@ -185,7 +185,7 @@ void PickPartyMon(struct ScriptContext *ctx)
             return;
         }
     }
-    gSpecialVar_0x8004 = PARTY_SLOT_CANCEL;
+    gSpecialVar_0x8004 = PARTY_NOTHING_CHOSEN;
 }
 
 enum LearnMoveState
@@ -361,7 +361,6 @@ s32 LearnMove(const struct MoveLearnUI *ui, u8 taskId)
         return LEARN_MOVE_END;
     default:
         errorf("Unknown LearnMove state %d\nEnding move learning ...", state);
-        [[fallthrough]];
     case LEARN_MOVE_END:
         if (IsFanfareTaskInactive())
             ui->endTask(taskId);

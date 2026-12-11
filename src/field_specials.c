@@ -1362,7 +1362,6 @@ void SpawnCameraObject(void)
                                                   gSaveBlock1Ptr->pos.y + MAP_OFFSET,
                                                   ELEVATION_DEFAULT);
     gObjectEvents[obj].invisible = TRUE;
-	gObjectEvents[obj].disableFloorGroundEffects = TRUE;
     CameraObjectSetFollowedSpriteId(gObjectEvents[obj].spriteId);
 }
 
@@ -1489,7 +1488,7 @@ void GiveLeadMonEffortRibbon(void)
     ribbonSet = TRUE;
     leadMon = &gParties[B_TRAINER_PLAYER][GetLeadMonIndex()];
     SetMonData(leadMon, MON_DATA_EFFORT_RIBBON, &ribbonSet);
-    if (GetMonData(leadMon, MON_DATA_RIBBON_COUNT) > NUM_CUTIES_RIBBONS)
+    if (GetRibbonCount(leadMon) > NUM_CUTIES_RIBBONS)
         TryPutSpotTheCutiesOnAir(leadMon, MON_DATA_EFFORT_RIBBON);
 }
 
@@ -1628,11 +1627,13 @@ void SetRoute123Weather(void)
 
 u8 GetLeadMonIndex(void)
 {
-    u32 partyCount = CalculatePlayerPartyCount();
-    for (enum PartySlot slot = 0; slot < partyCount; slot++)
+    u8 i;
+    u8 partyCount = CalculatePlayerPartyCount();
+    for (i = 0; i < partyCount; i++)
     {
-        if (IsMonValidForBattle(&gParties[B_TRAINER_PLAYER][slot]))
-            return slot;
+        if (GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES_OR_EGG) != SPECIES_EGG
+         && GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES_OR_EGG) != SPECIES_NONE)
+            return i;
     }
     return 0;
 }
@@ -4524,7 +4525,7 @@ static void Task_LearnMove(u8 taskId)
 
 void CanTeachMoveBoxMon(void)
 {
-    if (gSpecialVar_0x8004 == PARTY_SLOT_CANCEL)
+    if (gSpecialVar_0x8004 == PARTY_NOTHING_CHOSEN)
     {
         // We want to wait one frame before using ScriptContext_Enable() or the game freezes
         CreateTask(UIEndTask, 1);

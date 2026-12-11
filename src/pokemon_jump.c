@@ -820,7 +820,7 @@ static bool32 GameIntro_Leader(void)
     case 0:
         SetLinkTimeInterval(LINK_INTERVAL_SHORT);
         sPokemonJump->mainState++;
-        [[fallthrough]];
+        // fall through
     case 1:
         if (!DoGameIntro())
         {
@@ -842,7 +842,7 @@ static bool32 GameIntro_Member(void)
         SetLinkTimeInterval(LINK_INTERVAL_NONE);
         sPokemonJump->rngSeed = sPokemonJump->comm.data;
         sPokemonJump->mainState++;
-        [[fallthrough]];
+        // fall through
     case 1:
         return DoGameIntro();
     }
@@ -880,7 +880,7 @@ static bool32 WaitRound_Member(void)
         SetLinkTimeInterval(LINK_INTERVAL_NONE);
         sPokemonJump->vineTimer = sPokemonJump->comm.data;
         sPokemonJump->mainState++;
-        [[fallthrough]];
+        // fall through
     case 1:
         if (AreLinkQueuesEmpty())
             return FALSE;
@@ -993,7 +993,7 @@ static bool32 AskPlayAgain_Leader(void)
     case 0:
         SetLinkTimeInterval(LINK_INTERVAL_MEDIUM);
         sPokemonJump->mainState++;
-        [[fallthrough]];
+        // fall through
     case 1:
         if (!DoPlayAgainPrompt())
         {
@@ -1027,7 +1027,7 @@ static bool32 AskPlayAgain_Member(void)
     case 0:
         SetLinkTimeInterval(LINK_INTERVAL_NONE);
         sPokemonJump->mainState++;
-        [[fallthrough]];
+        // fall through
     case 1:
         if (!DoPlayAgainPrompt())
         {
@@ -1253,7 +1253,7 @@ static bool32 HandleSwingRound(void)
             sPokemonJump->helperState++;
         else
             break;
-        [[fallthrough]];
+        // fall through
     case 1:
         if (JOY_NEW(A_BUTTON))
         {
@@ -1527,7 +1527,7 @@ static void Task_CommunicateMonInfo(u8 taskId)
             tReceivedPacket(i) = FALSE;
 
         tState++;
-        [[fallthrough]];
+        // fall through
     case 1:
         SendPacket_MonInfo(&jump->monInfo[jump->multiplayerId]);
         for (i = 0; i < MAX_RFU_PLAYERS; i++)
@@ -2766,7 +2766,7 @@ static void SpriteCB_MonIntroBounce(struct Sprite *sprite)
         PlaySE(SE_BIKE_HOP);
         sprite->sHopPos = 0;
         sprite->sState++;
-        [[fallthrough]];
+        // fall through
     case 1:
         sprite->sHopPos += 4;
         if (sprite->sHopPos > 127)
@@ -3324,7 +3324,6 @@ static bool32 ResetVineGfx(void)
         UpdateVineSwing(sPokemonJumpGfx->vineState);
         if (sPokemonJumpGfx->vineState != VINE_UPSWING_LOW)
             break;
-        [[fallthrough]];
     case 1:
         return FALSE;
     }
@@ -3396,12 +3395,10 @@ static bool32 DoPrizeMessageAndFanfare(void)
         }
         PlayFanfare(sPokemonJumpGfx->fanfare);
         sPokemonJumpGfx->msgWindowState++;
-        [[fallthrough]];
     case 2:
         if (!IsFanfareTaskInactive())
             break;
         sPokemonJumpGfx->msgWindowState++;
-        [[fallthrough]];
     case 3:
         return FALSE;
     }
@@ -3435,7 +3432,6 @@ static bool32 RemoveMessageWindow(void)
         }
         else
             break;
-        [[fallthrough]];
     case 1:
         return FALSE;
     }

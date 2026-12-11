@@ -2,8 +2,6 @@
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_controllers.h"
-#include "battle_setup.h"
-#include "battle_interface.h"
 #include "malloc.h"
 #include "pokemon.h"
 #include "trainer_hill.h"
@@ -32,14 +30,13 @@ void CloseMainBattleScreen(void)
 {
     FreeBattleGfxResources();
     FreeAllWindowBuffers();
-    HideWeatherIndicator(TRUE);
 }
 
 void AllocateBattleResources(void)
 {
-    if (HasAnyBattleFlags(BATTLE_TYPE_TRAINER_TOWER) && gMapHeader.regionMapSectionId == MAPSEC_TRAINER_TOWER_2)
+    if (gBattleTypeFlags & BATTLE_TYPE_TRAINER_TOWER && gMapHeader.regionMapSectionId == MAPSEC_TRAINER_TOWER_2)
         InitTrainerTowerBattleStruct();
-    else if (HasAnyBattleFlags(BATTLE_TYPE_TRAINER_HILL))
+    else if (gBattleTypeFlags & BATTLE_TYPE_TRAINER_HILL)
         InitTrainerHillBattleStruct();
 
     gBattleStruct = AllocZeroed(sizeof(*gBattleStruct));
@@ -64,7 +61,7 @@ void AllocateBattleResources(void)
 
     AllocateBattleGfxResources();
 
-    if (HasAnyBattleFlags(BATTLE_TYPE_SECRET_BASE))
+    if (gBattleTypeFlags & BATTLE_TYPE_SECRET_BASE)
     {
         u16 currSecretBaseId = VarGet(VAR_CURRENT_SECRET_BASE);
         CreateSecretBaseEnemyParty(&gSaveBlock1Ptr->secretBases[currSecretBaseId]);
@@ -73,14 +70,12 @@ void AllocateBattleResources(void)
 
 void FreeBattleResources(void)
 {
-    if (HasAnyBattleFlags(BATTLE_TYPE_TRAINER_TOWER) && gMapHeader.regionMapSectionId == MAPSEC_TRAINER_TOWER_2)
+    if (gBattleTypeFlags & BATTLE_TYPE_TRAINER_TOWER && gMapHeader.regionMapSectionId == MAPSEC_TRAINER_TOWER_2)
         FreeTrainerTowerBattleStruct();
-    else if (HasAnyBattleFlags(BATTLE_TYPE_TRAINER_HILL))
+    else if (gBattleTypeFlags & BATTLE_TYPE_TRAINER_HILL)
         FreeTrainerHillBattleStruct();
 
-    memset(&gFieldTimers, 0, sizeof(struct FieldTimer));
-    memset(&gSideTimers, 0, sizeof(struct SideTimer));
-
+    gFieldTimers.terrain = 0;
     if (gBattleResources != NULL)
     {
         FREE_AND_SET_NULL(gBattleStruct);
@@ -128,23 +123,21 @@ void AdjustFriendshipOnBattleFaint(enum BattlerId battler)
         AdjustFriendship(GetBattlerMon(battler), FRIENDSHIP_EVENT_FAINT_SMALL);
 }
 
-void SwitchPartyOrderInGameMulti(enum BattlerId battler, enum PartySlot partyId)
+void SwitchPartyOrderInGameMulti(enum BattlerId battler, u8 arg1)
 {
     if (IsOnPlayerSide(battler))
     {
-        enum PartySlot battlerPartyId = gBattlerPartyIndexes[battler];
-        enum PartySlot switchInPartyId = partyId;
+        s32 i;
+        u8 battlerPartyId = gBattlerPartyIndexes[battler];
+        u8 switchInPartyId = arg1;
         enum BattleTrainer trainer = GetBattlerTrainer(battler);
-        enum PartyBattleOrder battlerBattleSlot = PARTY_BATTLE_ORDER_0;
-        enum PartyBattleOrder switchinBattleSlot = PARTY_BATTLE_ORDER_0;
-        bool32 halfTeam = IsHalfTeamMultiBattle();
 
         // In 6v6 multis, the partner party is stored in gParties[B_TRAINER_PARTNER]
         // and uses indexes 0-2, but we still use the combined party order.
-        if (halfTeam && trainer == B_TRAINER_PARTNER)
+        if (IsMultiBattle() == TRUE && !AreMultiPartiesFullTeams() && trainer == B_TRAINER_PARTNER)
         {
-            battlerPartyId = (enum PartySlot)(battlerPartyId + MULTI_PARTY_SIZE);
-            switchInPartyId = (enum PartySlot)(switchInPartyId + MULTI_PARTY_SIZE);
+            battlerPartyId += MULTI_PARTY_SIZE;
+            switchInPartyId += MULTI_PARTY_SIZE;
         }
 
         for (enum BattlerId battlerId = 0; battlerId < gBattlersCount; battlerId++)
@@ -152,21 +145,18 @@ void SwitchPartyOrderInGameMulti(enum BattlerId battler, enum PartySlot partyId)
             if (!IsOnPlayerSide(battlerId))
                 continue;
 
-            // Player and partner party are merged for party menu and summary screen
-            // viewing purposes in 6v6 multis, so we need a specific exception here
-            if (!halfTeam && !BattlersShareParty(battler, battlerId))
+            // Don't update battler's orders for party menu if the switching battler and updating battler
+            // don't share a party, unless it's a 6v6 multi where player and partner party are temporarily
+            // merged for party menu and summary screen viewing
+            if (!(IsMultiBattle() == TRUE && !AreMultiPartiesFullTeams()) && !BattlersShareParty(battler, battlerId))
                 continue;
 
-            int battlePartyCurrentOrderCount = (int)ARRAY_COUNT(gBattlePartyCurrentOrder);
-
-            for (s32 i = 0; i < battlePartyCurrentOrderCount; i++)
+            for (i = 0; i < (int)ARRAY_COUNT(gBattlePartyCurrentOrder); i++)
                 gBattlePartyCurrentOrder[i] = gBattleStruct->battlerPartyOrders[battlerId][i];
 
-            battlerBattleSlot = GetBattleSlotFromBattlePartyId(battlerPartyId);
-            switchinBattleSlot = GetBattleSlotFromBattlePartyId(switchInPartyId);
-            SwitchPartyMonSlots(battlerBattleSlot, switchinBattleSlot);
+            SwitchPartyMonSlots(GetPartyIdFromBattlePartyId(battlerPartyId), GetPartyIdFromBattlePartyId(switchInPartyId));
 
-            for (s32 i = 0; i < battlePartyCurrentOrderCount; i++)
+            for (i = 0; i < (int)ARRAY_COUNT(gBattlePartyCurrentOrder); i++)
                 gBattleStruct->battlerPartyOrders[battlerId][i] = gBattlePartyCurrentOrder[i];
         }
     }
@@ -278,17 +268,7 @@ struct Pokemon *GetTrainerParty(enum BattleTrainer trainer)
 
 struct Pokemon* GetBattlerMon(enum BattlerId battler)
 {
-    enum PartySlot index = gBattlerPartyIndexes[battler];
+    u32 index = gBattlerPartyIndexes[battler];
 
     return &GetBattlerParty(battler)[index];
-}
-
-bool32 IsHalfTeamMultiBattle(void)
-{
-    return (IsMultiBattle() && AreMultiPartiesHalfTeams());
-}
-
-bool32 IsFullTeamMultiBattle(void)
-{
-    return (IsMultiBattle() && !AreMultiPartiesHalfTeams());
 }

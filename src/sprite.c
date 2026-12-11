@@ -7,7 +7,6 @@
 #include "text.h"
 #include "battle_anim.h"
 #include "test/test.h"
-#include "decompress.h"
 
 #define MAX_SPRITE_COPY_REQUESTS 64
 
@@ -43,8 +42,6 @@ struct SpriteCopyRequest
     const u8 *src;
     u8 *dest;
     u16 size;
-    u16 index;
-    bool8 compressedFast;
 };
 
 struct OamDimensions32
@@ -149,7 +146,6 @@ static const struct Sprite sDummySprite =
 {
     .oam = DUMMY_OAM_DATA,
     .anims = gDummySpriteAnimTable,
-    .compressedFast = FALSE,
     .affineAnims = gDummySpriteAffineAnimTable,
     .template = &gDummySpriteTemplate,
     .callback = SpriteCallbackDummy,
@@ -173,7 +169,6 @@ const struct SpriteTemplate gDummySpriteTemplate =
     .tileTag = 0,
     .paletteTag = TAG_NONE,
     .oam = &gDummyOamData,
-    .compressedFast = FALSE
 };
 
 static const AnimFunc sAnimFuncs[] =
@@ -449,15 +444,6 @@ u32 CreateSpriteUnchecked(const struct SpriteTemplate *template, s16 x, s16 y, u
         if (!gSprites[i].inUse)
             return CreateSpriteAt(i, template, x, y, subpriority);
 
-    for (u32 i = 0; i < MAX_SPRITES; i++)
-    {
-        if (gSprites[i].freeable && gSprites[i].freeFunction != NULL)
-        {
-            gSprites[i].freeFunction(&gSprites[i]);
-            return CreateSpriteAt(i, template, x, y, subpriority);
-        }
-    }
-
     return MAX_SPRITES;
 }
 
@@ -520,9 +506,6 @@ u32 CreateSpriteAt(u32 index, const struct SpriteTemplate *template, s16 x, s16 
     sprite->callback = template->callback ? template->callback : SpriteCallbackDummy;
     sprite->x = x;
     sprite->y = y;
-    sprite->compressedFast = template->compressedFast;
-    sprite->freeable = template->freeable;
-    sprite->freeFunction = template->freeFunction;
 
     CalcCenterToCornerVec(sprite, sprite->oam.shape, sprite->oam.size, sprite->oam.affineMode);
 
@@ -622,7 +605,6 @@ void ClearSpriteCopyRequests(void)
         sSpriteCopyRequests[i].src = 0;
         sSpriteCopyRequests[i].dest = 0;
         sSpriteCopyRequests[i].size = 0;
-        sSpriteCopyRequests[i].compressedFast = FALSE;
     }
 }
 
@@ -796,10 +778,7 @@ void ProcessSpriteCopyRequests(void)
 
         while (sSpriteCopyRequestCount > 0)
         {
-            if (!sSpriteCopyRequests[i].compressedFast)
-                CpuCopy16(sSpriteCopyRequests[i].src, sSpriteCopyRequests[i].dest, sSpriteCopyRequests[i].size);
-            else
-                RlFastUncomp(sSpriteCopyRequests[i].src, sSpriteCopyRequests[i].dest, sSpriteCopyRequests[i].index, sSpriteCopyRequests[i].size);
+            CpuCopy16(sSpriteCopyRequests[i].src, sSpriteCopyRequests[i].dest, sSpriteCopyRequests[i].size);
             sSpriteCopyRequestCount--;
             i++;
         }
@@ -808,53 +787,32 @@ void ProcessSpriteCopyRequests(void)
     }
 }
 
-void RequestSpriteFrameImageCopy(u16 index, u16 tileNum, const struct SpriteFrameImage *images, bool8 compressedFast)
+void RequestSpriteFrameImageCopy(u16 index, u16 tileNum, const struct SpriteFrameImage *images)
 {
     if (sSpriteCopyRequestCount < MAX_SPRITE_COPY_REQUESTS)
     {
-        if (compressedFast)
+        if (!images[0].relativeFrames)
         {
-            if (!images[0].relativeFrames)
-            {
-                sSpriteCopyRequests[sSpriteCopyRequestCount].src = images[index].data;
-                sSpriteCopyRequests[sSpriteCopyRequestCount].index = 0;
-                sSpriteCopyRequests[sSpriteCopyRequestCount].size = images[index].size;
-            }
-            else
-            {
-                sSpriteCopyRequests[sSpriteCopyRequestCount].src = images[0].data;
-                sSpriteCopyRequests[sSpriteCopyRequestCount].index = index;
-                sSpriteCopyRequests[sSpriteCopyRequestCount].size = images[0].size;
-            }
+            sSpriteCopyRequests[sSpriteCopyRequestCount].src = images[index].data;
+            sSpriteCopyRequests[sSpriteCopyRequestCount].size = images[index].size;
         }
         else
         {
-            if (!images[0].relativeFrames)
-            {
-                sSpriteCopyRequests[sSpriteCopyRequestCount].src = images[index].data;
-                sSpriteCopyRequests[sSpriteCopyRequestCount].size = images[index].size;
-            }
-            else
-            {
-                sSpriteCopyRequests[sSpriteCopyRequestCount].src = images[0].data + images[0].size * index;
-                sSpriteCopyRequests[sSpriteCopyRequestCount].size = images[0].size;
-            }
+            sSpriteCopyRequests[sSpriteCopyRequestCount].src = images[0].data + images[0].size * index;
+            sSpriteCopyRequests[sSpriteCopyRequestCount].size = images[0].size;
         }
         sSpriteCopyRequests[sSpriteCopyRequestCount].dest = (u8 *)OBJ_VRAM0 + TILE_SIZE_4BPP * tileNum;
-        sSpriteCopyRequests[sSpriteCopyRequestCount].compressedFast = compressedFast;
         sSpriteCopyRequestCount++;
     }
 }
 
-void RequestSpriteCopy(const u8 *src, u8 *dest, u16 size, bool8 compressedFast, u16 index)
+void RequestSpriteCopy(const u8 *src, u8 *dest, u16 size)
 {
     if (sSpriteCopyRequestCount < MAX_SPRITE_COPY_REQUESTS)
     {
         sSpriteCopyRequests[sSpriteCopyRequestCount].src = src;
         sSpriteCopyRequests[sSpriteCopyRequestCount].dest = dest;
         sSpriteCopyRequests[sSpriteCopyRequestCount].size = size;
-        sSpriteCopyRequests[sSpriteCopyRequestCount].index = index;
-        sSpriteCopyRequests[sSpriteCopyRequestCount].compressedFast = compressedFast;
         sSpriteCopyRequestCount++;
     }
 }
@@ -974,7 +932,7 @@ void BeginAnim(struct Sprite *sprite)
         if (sprite->usingSheet)
         {
             //  Inject OW decompression here
-            if (OW_GFX_COMPRESS == OGC_SMALL && sprite->sheetSpan)
+            if (OW_GFX_COMPRESS && sprite->sheetSpan)
             {
                 imageValue = (imageValue + 1) << sprite->sheetSpan;
             }
@@ -982,7 +940,7 @@ void BeginAnim(struct Sprite *sprite)
         }
         else
         {
-            RequestSpriteFrameImageCopy(imageValue, sprite->oam.tileNum, sprite->images, sprite->compressedFast);
+            RequestSpriteFrameImageCopy(imageValue, sprite->oam.tileNum, sprite->images);
         }
     }
 }
@@ -1034,7 +992,7 @@ void AnimCmd_frame(struct Sprite *sprite)
 
     if (sprite->usingSheet)
     {
-        if (OW_GFX_COMPRESS == OGC_SMALL && sprite->sheetSpan)
+        if (OW_GFX_COMPRESS && sprite->sheetSpan)
         {
             //  Inject OW frame switcher here
             imageValue = (imageValue + 1) << sprite->sheetSpan;
@@ -1043,7 +1001,7 @@ void AnimCmd_frame(struct Sprite *sprite)
     }
     else
     {
-        RequestSpriteFrameImageCopy(imageValue, sprite->oam.tileNum, sprite->images, sprite->compressedFast);
+        RequestSpriteFrameImageCopy(imageValue, sprite->oam.tileNum, sprite->images);
     }
 }
 
@@ -1077,13 +1035,13 @@ void AnimCmd_jump(struct Sprite *sprite)
 
     if (sprite->usingSheet)
     {
-        if (OW_GFX_COMPRESS == OGC_SMALL && sprite->sheetSpan)
+        if (OW_GFX_COMPRESS && sprite->sheetSpan)
             imageValue = (imageValue + 1) << sprite->sheetSpan;
         sprite->oam.tileNum = sprite->sheetTileStart + imageValue;
     }
     else
     {
-        RequestSpriteFrameImageCopy(imageValue, sprite->oam.tileNum, sprite->images, sprite->compressedFast);
+        RequestSpriteFrameImageCopy(imageValue, sprite->oam.tileNum, sprite->images);
     }
 }
 
@@ -1467,7 +1425,7 @@ void SetSpriteSheetFrameTileNum(struct Sprite *sprite)
     if (sprite->usingSheet)
     {
         s16 tileOffset = sprite->anims[sprite->animNum][sprite->animCmdIndex].frame.imageValue;
-        if (OW_GFX_COMPRESS == OGC_SMALL && sprite->sheetSpan)
+        if (OW_GFX_COMPRESS && sprite->sheetSpan)
             tileOffset = (tileOffset + 1) << sprite->sheetSpan;
         if (tileOffset < 0)
             tileOffset = 0;
@@ -1547,12 +1505,9 @@ void SetOamMatrixRotationScaling(u8 matrixNum, s16 xScale, s16 yScale, u16 rotat
     CopyOamMatrix(matrixNum, &matrix);
 }
 
-static u16 LoadSpriteSheetWithOffset(const struct SpriteSheet *sheet, u32 offset, bool8 compressedFast)
+static u16 LoadSpriteSheetWithOffset(const struct SpriteSheet *sheet, u32 offset)
 {
     s16 tileStart = AllocSpriteTiles(sheet->size / TILE_SIZE_4BPP);
-    u16 i;
-    u8 frames;
-    u16 frameSize;
 
     if (tileStart < 0)
     {
@@ -1564,22 +1519,14 @@ static u16 LoadSpriteSheetWithOffset(const struct SpriteSheet *sheet, u32 offset
     else
     {
         AllocSpriteTileRange(sheet->tag, (u16)tileStart, sheet->size / TILE_SIZE_4BPP);
-        if (compressedFast)
-        {
-            frameSize = GetRlFastUncompSize((u8 *)sheet->data);
-            frames = (sheet->size - offset) / frameSize;
-            for (i = 0; i < frames; i++)
-                RlFastUncomp(sheet->data, (u8 *)OBJ_VRAM0 + TILE_SIZE_4BPP * tileStart + offset + i * frameSize, i, (sheet->size - offset) / frames);
-        }
-        else
-            CpuSmartCopy16(sheet->data, (u8 *)OBJ_VRAM0 + TILE_SIZE_4BPP * tileStart + offset, sheet->size - offset);
+        CpuSmartCopy16(sheet->data, (u8 *)OBJ_VRAM0 + TILE_SIZE_4BPP * tileStart + offset, sheet->size - offset);
         return (u16)tileStart;
     }
 }
 
 u16 LoadSpriteSheet(const struct SpriteSheet *sheet)
 {
-    return LoadSpriteSheetWithOffset(sheet, 0, FALSE);
+    return LoadSpriteSheetWithOffset(sheet, 0);
 }
 
 // Like LoadSpriteSheet, but checks if already loaded, and uses template image frames
@@ -1595,12 +1542,7 @@ u16 LoadSpriteSheetByTemplate(const struct SpriteTemplate *template, u32 frame, 
     sheet.data = template->images[frame].data;
     sheet.size = template->images[frame].size;
     sheet.tag = template->tileTag;
-    return LoadSpriteSheetWithOffset(&sheet, offset, FALSE);
-}
-
-u16 LoadSpriteSheetCompressedFast(const struct SpriteSheet *sheet)
-{
-    return LoadSpriteSheetWithOffset(sheet, 0, TRUE);
+    return LoadSpriteSheetWithOffset(&sheet, offset);
 }
 
 void LoadSpriteSheets(const struct SpriteSheet *sheets)

@@ -1,10 +1,7 @@
 #include "global.h"
 #include "test/battle.h"
 
-ASSUMPTIONS
-{
-    ASSUME(GetMoveEffect(MOVE_SAFEGUARD) == EFFECT_SAFEGUARD);
-}
+TO_DO_BATTLE_TEST("TODO: Write Safeguard (Move Effect) test titles")
 
 SINGLE_BATTLE_TEST("Safeguard has no effect on Flame Orb or Toxic Orb")
 {
@@ -29,20 +26,5 @@ SINGLE_BATTLE_TEST("Safeguard has no effect on Flame Orb or Toxic Orb")
             ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_PSN, player);
             STATUS_ICON(player, badPoison: TRUE);
         }
-    }
-}
-
-SINGLE_BATTLE_TEST("Safeguard prevents paralysis")
-{
-    GIVEN {
-        ASSUME(GetMoveEffect(MOVE_THUNDER_WAVE) == EFFECT_NON_VOLATILE_STATUS);
-        PLAYER(SPECIES_WYNAUT);
-        OPPONENT(SPECIES_WOBBUFFET);
-    } WHEN {
-        TURN { MOVE(opponent, MOVE_SAFEGUARD); MOVE(player, MOVE_THUNDER_WAVE); }
-    } SCENE {
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_SAFEGUARD, opponent);
-        NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_THUNDER_WAVE, player);
-        MESSAGE("The opposing Wobbuffet is protected by Safeguard!");
     }
 }

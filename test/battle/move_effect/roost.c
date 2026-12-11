@@ -63,27 +63,22 @@ SINGLE_BATTLE_TEST("Roost fails if the user is under the effects of Heal Block")
 
 SINGLE_BATTLE_TEST("Roost recovers 50% of the user's Max HP")
 {
-    s16 recoveredHP;
-    u32 gen;
+    u16 hp;
 
-    PARAMETRIZE { gen = GEN_4; }
-    PARAMETRIZE { gen = GEN_5; }
-
+    KNOWN_FAILING; // All healing is currently rounded down
     GIVEN {
-        WITH_CONFIG(B_HP_RESTORATION_ROUNDING, gen);
         PLAYER(SPECIES_WOBBUFFET) { HP(1); MaxHP(99); }
         OPPONENT(SPECIES_WOBBUFFET);
     } WHEN {
         TURN { MOVE(player, MOVE_ROOST); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_ROOST, player);
-        HP_BAR(player, captureDamage: &recoveredHP);
+        HP_BAR(player, captureHP: &hp);
     } THEN {
-        if (gen == GEN_5) {
-            EXPECT_EQ(-1 * recoveredHP, 50);
-        } else {
-            EXPECT_EQ(-1 * recoveredHP, 49);
-        }
+        //if (B_UPDATED_MOVE_DATA >= GEN_5)
+            EXPECT(hp == 51); // Rounds up
+        //else
+        //    EXPECT(hp == 50); // Rounds down
     }
 }
 

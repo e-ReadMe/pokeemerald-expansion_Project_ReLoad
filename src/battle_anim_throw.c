@@ -231,8 +231,6 @@ struct PokeBallParticles
         .paletteTag = AnimTag,                    \
         .oam = &gOamData_AffineOff_ObjNormal_8x8, \
         .anims = sAnims_BallParticles,            \
-        .freeable = TRUE,                         \
-        .freeFunction = DestroyBallOpenAnimationParticle \
     }
 
 static const struct PokeBallParticles sBallParticles[POKEBALL_COUNT] =
@@ -715,7 +713,7 @@ void AnimTask_ThrowBall_StandingTrainer(u8 taskId)
     u8 subpriority;
     u8 spriteId;
 
-    if (HasAnyBattleFlags(BATTLE_TYPE_CATCH_TUTORIAL))
+    if (gBattleTypeFlags & BATTLE_TYPE_CATCH_TUTORIAL)
     {
         x = 32;
         y = 11;
@@ -1133,7 +1131,7 @@ static void SpriteCB_Ball_Wobble_Step(struct Sprite *sprite)
             ChangeSpriteAffineAnim(sprite, BALL_ROTATE_LEFT);
         else
             ChangeSpriteAffineAnim(sprite, BALL_ROTATE_RIGHT);
-        [[fallthrough]];
+        // fall through
     case BALL_ROLL_3:
         if (gBattleSpritesDataPtr->animationData->ballSubpx > 0xFF)
         {
@@ -2165,7 +2163,7 @@ void TryShinyAnimation(enum BattlerId battler, struct Pokemon *mon)
     if (illusionMon != NULL)
         mon = illusionMon;
 
-    if (IsBattlerSpriteVisible(battler) && IsMonValidAndAliveForBattle(mon) && (!gTestRunnerHeadless || gBattleTestRunnerState->forceMoveAnim))
+    if (IsBattlerSpriteVisible(battler) && IsValidForBattle(mon) && (!gTestRunnerHeadless || gBattleTestRunnerState->forceMoveAnim))
     {
         if (isShiny)
         {

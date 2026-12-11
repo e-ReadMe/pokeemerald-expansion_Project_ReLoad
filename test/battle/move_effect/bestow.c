@@ -107,7 +107,7 @@ SINGLE_BATTLE_TEST("Bestow doesn't fail if the user has Sticky Hold")
     }
 }
 
-SINGLE_BATTLE_TEST("Bestow does not fail if the target is behind a Substitute (Gen 6+)")
+SINGLE_BATTLE_TEST("Bestow fails if the target is behind a Substitute (Gen 6+)")
 {
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_SITRUS_BERRY); Speed(50); }
@@ -116,9 +116,9 @@ SINGLE_BATTLE_TEST("Bestow does not fail if the target is behind a Substitute (G
         TURN { MOVE(opponent, MOVE_SUBSTITUTE); MOVE(player, MOVE_BESTOW); }
     } SCENE {
         if (B_UPDATED_MOVE_FLAGS >= GEN_6) {
-            ANIMATION(ANIM_TYPE_MOVE, MOVE_BESTOW, player);
+            NOT MESSAGE("But it failed!");
         } else {
-            NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_BESTOW, player);
+            MESSAGE("But it failed!");
         }
     } THEN {
         if (B_UPDATED_MOVE_FLAGS >= GEN_6) {

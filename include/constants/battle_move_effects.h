@@ -94,6 +94,7 @@ enum  BattleMoveEffects
     EFFECT_TELEPORT,
     EFFECT_BEAT_UP,
     EFFECT_SEMI_INVULNERABLE,
+    EFFECT_SOFTBOILED, // differences vs Recover - can be used outside of battle to restore HP
     EFFECT_FIRST_TURN_ONLY,
     EFFECT_STOCKPILE,
     EFFECT_SPIT_UP,
@@ -185,7 +186,7 @@ enum  BattleMoveEffects
     EFFECT_ME_FIRST,
     EFFECT_ELECTRIFY,
     EFFECT_REFLECT_TYPE,
-    EFFECT_OVERWRITE_TYPE,
+    EFFECT_SOAK,
     EFFECT_GROWTH,
     EFFECT_LAST_RESORT,
     EFFECT_STAT_CHANGE_ON_STATUS,

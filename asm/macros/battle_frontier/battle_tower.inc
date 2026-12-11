@@ -94,27 +94,28 @@
 
 	.macro choose_mons
 	fadescreen 1
-	choosepartyforbattle 3
+	special ChooseHalfPartyForBattle @ choose 3 mons for battle
 	.endm
 
 	.macro multi_do type:req
-	reduceplayerpartytoselectedmons
+	callnative AreMultiPartiesFullTeams
+	goto_if_eq VAR_RESULT, TRUE, 1f
+	special ReducePlayerPartyToSelectedMons
+	1:
 	setvar VAR_0x8004, FRONTIER_UTIL_FUNC_SET_DATA
 	setvar VAR_0x8005, FRONTIER_DATA_SELECTED_MON_ORDER
 	special CallFrontierUtilFunc @ saves the mon order, so the non-selected mons get restored afterwards
-	callnative IsPlayerMultiPartyFullTeam
-	goto_if_eq VAR_RESULT, TRUE, 1f
+	goto_if_eq VAR_RESULT, TRUE, 2f
 	setvar VAR_0x8005, \type | MULTI_BATTLE_CHOOSE_MONS
-	goto 2f
-	1:
-	setvar VAR_0x8005, \type 
+	goto 3f
 	2:
+	setvar VAR_0x8005, \type 
+	3:
 	callnative BattleSetup_StartMultiBattle
 	waitstate
 	setvar VAR_0x8004, FRONTIER_UTIL_FUNC_SAVE_PARTY
 	special CallFrontierUtilFunc
 	special LoadPlayerParty
-	callnative ClearSelectedPartyOrder
 	.endm
 
 	.macro multi_2_vs_2 trainer1Id:req, trainer1LoseText:req, trainer2Id:req, trainer2LoseText:req, partnerId:req
@@ -143,7 +144,6 @@
 	setvar VAR_0x8004, FRONTIER_UTIL_FUNC_SAVE_PARTY
 	special CallFrontierUtilFunc
 	special LoadPlayerParty
-	callnative ClearSelectedPartyOrder
 	.endm
 
 	.macro multi_fixed_2_vs_2 trainer1Id:req, trainer1LoseText:req, trainer2Id:req, trainer2LoseText:req, partnerId:req

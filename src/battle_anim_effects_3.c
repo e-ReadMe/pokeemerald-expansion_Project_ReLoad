@@ -2159,7 +2159,7 @@ static void AnimBatonPassPokeball(struct Sprite *sprite)
 
         if (++sprite->data[3] == 5)
             sprite->data[0]++;
-        [[fallthrough]];
+        // fall through
     case 2:
         sprite->data[1] += 96;
         sprite->data[2] += 48;
@@ -4814,7 +4814,6 @@ static void AnimForesightMagnifyingGlass_Step(struct Sprite *sprite)
         {
         default:
             sprite->data[6] = 0;
-            [[fallthrough]];
         case 0:
         case 4:
             x = GetBattlerSpriteCoordAttr(sprite->data[7], BATTLER_COORD_ATTR_RIGHT) - 4;

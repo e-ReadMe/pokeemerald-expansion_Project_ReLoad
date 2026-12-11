@@ -21810,16 +21810,16 @@ gBattleAnimMove_Swagger::
 
 gBattleAnimMove_MilkDrink::
 	monbg ANIM_TARGET
-	createsprite gMilkBottleSpriteTemplate, ANIM_TARGET, 2
+	createsprite gMilkBottleSpriteTemplate, ANIM_ATTACKER, 2
 	delay 40
-	playsewithpan SE_M_CRABHAMMER, SOUND_PAN_TARGET
+	playsewithpan SE_M_CRABHAMMER, SOUND_PAN_ATTACKER
 	delay 12
-	playsewithpan SE_M_CRABHAMMER, SOUND_PAN_TARGET
+	playsewithpan SE_M_CRABHAMMER, SOUND_PAN_ATTACKER
 	delay 20
-	playsewithpan SE_M_CRABHAMMER, SOUND_PAN_TARGET
+	playsewithpan SE_M_CRABHAMMER, SOUND_PAN_ATTACKER
 	waitforvisualfinish
-	createsprite gThinRingExpandingSpriteTemplate, ANIM_TARGET, 3, 0, 0, 1, 0
-	playsewithpan SE_M_MILK_DRINK, SOUND_PAN_TARGET
+	createsprite gThinRingExpandingSpriteTemplate, ANIM_ATTACKER, 3, 0, 0, 1, 0
+	playsewithpan SE_M_MILK_DRINK, SOUND_PAN_ATTACKER
 	waitforvisualfinish
 	clearmonbg ANIM_TARGET
 	call HealingEffect2
@@ -23094,6 +23094,13 @@ CreateIceSpiral:
 	return
 
 gBattleAnimMove_Rest::
+	playsewithpan SE_M_SNORE, SOUND_PAN_ATTACKER
+	createsprite gSleepLetterZSpriteTemplate, ANIM_ATTACKER, 2, 4, -10, 16, 0, 0
+	delay 20
+	createsprite gSleepLetterZSpriteTemplate, ANIM_ATTACKER, 2, 4, -10, 16, 0, 0
+	delay 20
+	createsprite gSleepLetterZSpriteTemplate, ANIM_ATTACKER, 2, 4, -10, 16, 0, 0
+	waitforvisualfinish
 	end
 
 gBattleAnimMove_Confusion::
@@ -25885,8 +25892,7 @@ CreateConstrictBinding:
 	return
 
 gBattleAnimMove_Curse::
-	jumpifuseroftype TYPE_GHOST, CurseGhost
-	goto CurseStats
+	choosetwoturnanim CurseGhost, CurseStats
 CurseGhost:
 	monbg ANIM_ATK_PARTNER
 	createvisualtask AnimTask_CurseStretchingBlackBg, 5

@@ -1166,7 +1166,7 @@ void SetFollowerNPCSprite(u32 spriteIndex)
     }
 }
 
-static void ChooseFirstEligibleMons(void)
+static void ChooseFirstThreeEligibleMons(void)
 {
     u32 i;
     u32 count = 0;
@@ -1183,7 +1183,7 @@ static void ChooseFirstEligibleMons(void)
             count++;
         }
 
-        if (count == MULTI_PARTY_SIZE)
+        if (count == 3)
             break;
     }
 }
@@ -1682,12 +1682,12 @@ bool32 IsNPCFollowerWildBattle(void)
 void PrepareForFollowerNPCBattle(void)
 {
     // Load the partner party if the NPC follower should participate.
-    if (HasAnyBattleFlags(BATTLE_TYPE_INGAME_PARTNER) && FollowerNPCIsBattlePartner())
+    if (gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER && FollowerNPCIsBattlePartner())
     {
-        if (AreMultiPartiesHalfTeams())
+        if (!AreMultiPartiesFullTeams())
         {
             SavePlayerParty();
-            ChooseFirstEligibleMons();
+            ChooseFirstThreeEligibleMons();
             ReducePlayerPartyToSelectedMons();
             VarSet(VAR_0x8004, FRONTIER_UTIL_FUNC_SET_DATA);
             VarSet(VAR_0x8005, FRONTIER_DATA_SELECTED_MON_ORDER);
@@ -1700,7 +1700,7 @@ void PrepareForFollowerNPCBattle(void)
 
 void RestorePartyAfterFollowerNPCBattle(void)
 {
-    if (!IsPlayerMultiPartyFullTeam())
+    if (!AreMultiPartiesFullTeams())
     {
         VarSet(VAR_0x8004, FRONTIER_UTIL_FUNC_SAVE_PARTY);
         CallFrontierUtilFunc();
