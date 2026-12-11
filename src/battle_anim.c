@@ -85,6 +85,7 @@ static void Cmd_createspriteontargets_onpos(void);
 static void Cmd_jumpifmovetypeequal(void);
 static void Cmd_createdragondartsprite(void);
 static void Cmd_unloadallspritepals(void);
+static void Cmd_jumpifuseroftype(void);
 static void RunAnimScriptCommand(void);
 static void Task_UpdateMonBg(u8 taskId);
 static void FlipBattlerBgTiles(void);
@@ -181,6 +182,7 @@ static void (*const sScriptCmdTable[])(void) =
     Cmd_jumpifmovetypeequal,         // 0x33
     Cmd_createdragondartsprite,      // 0x34
     Cmd_unloadallspritepals,        // 0x35
+    Cmd_jumpifuseroftype,        // 0x36
 };
 
 static const u16 sMovesWithQuietBGM[] =
@@ -315,8 +317,6 @@ void ClearBattleAnimationVars(void)
 
 void DoMoveAnim(enum Move move)
 {
-    gBattleAnimAttacker = gBattlerAttacker;
-    gBattleAnimTarget = gBattlerTarget;
     // Make sure the anim target of moves hitting everyone is at the opposite side.
     if (GetBattlerMoveTargetType(gBattleAnimAttacker, move) == TARGET_FOES_AND_ALLY && IsDoubleBattle())
     {
@@ -689,6 +689,11 @@ static void Cmd_unloadallspritepals(void)
     UnloadAllSpritePalettes();
 }
 
+static bool32 IsBattlerAliveAndPresent(enum BattlerId battler)
+{
+    return IsBattlerAlive(battler) && IsBattlerSpritePresent(battler);
+}
+
 static u8 GetBattleAnimMoveTargets(u8 battlerArgIndex, enum BattlerId *targets)
 {
     u8 numTargets = 0;
@@ -721,7 +726,7 @@ static u8 GetBattleAnimMoveTargets(u8 battlerArgIndex, enum BattlerId *targets)
         {
             for (i = 0; i < gBattlersCount; i++)
             {
-                if (i != gBattleAnimAttacker && IS_ALIVE_AND_PRESENT(i))
+                if (i != gBattleAnimAttacker && IsBattlerAliveAndPresent(i))
                     targets[numTargets++] = i + MAX_BATTLERS_COUNT; // anim ids for battler ids
             }
         }
@@ -729,7 +734,7 @@ static u8 GetBattleAnimMoveTargets(u8 battlerArgIndex, enum BattlerId *targets)
     case TARGET_BOTH: // all opponents
         for (i = 0; i < gBattlersCount; i++)
         {
-            if (i != ignoredTgt && !IsBattlerAlly(i, ignoredTgt) && IS_ALIVE_AND_PRESENT(i))
+            if (i != ignoredTgt && !IsBattlerAlly(i, ignoredTgt) && IsBattlerAliveAndPresent(i))
                 targets[numTargets++] = i + MAX_BATTLERS_COUNT;
         }
         break;
@@ -1767,7 +1772,10 @@ void LoadMoveBg(u16 bgId)
 {
     if (IsContest())
     {
-        void *decompressionBuffer = malloc_and_decompress(gBattleAnimBackgroundTable[bgId].tilemap, NULL);
+        const u32 *tilemap = gBattleAnimBackgroundTable[bgId].tilemap;
+        u32 size = max(GetDecompressedDataSize(tilemap), (u32)BG_SCREEN_SIZE);
+        void *decompressionBuffer = AllocZeroed(size);
+        DecompressDataWithHeaderWram(tilemap, decompressionBuffer);
         RelocateBattleBgPal(GetBattleBgPaletteNum(), decompressionBuffer, 0x100, FALSE);
         DmaCopy32(3, decompressionBuffer, (void *)BG_SCREEN_ADDR(26), 0x800);
         Free(decompressionBuffer);
@@ -2485,4 +2493,14 @@ static void Cmd_createdragondartsprite(void)
         GetBattlerSpriteCoord(gBattleAnimTarget, BATTLER_COORD_Y_PIC_OFFSET),
         subpriority) != MAX_SPRITES) // Don't increment the task count if the sprite couldn't be created(i.e. there are too many created sprites atm).
          gAnimVisualTaskCount++;
+}
+
+static void Cmd_jumpifuseroftype(void)
+{
+    const enum Type *type = sBattleAnimScriptPtr + 1;
+    sBattleAnimScriptPtr += 2;
+    if (IS_BATTLER_OF_TYPE(gBattleAnimAttacker, *type))
+        sBattleAnimScriptPtr = T2_READ_PTR(sBattleAnimScriptPtr);
+    else
+        sBattleAnimScriptPtr += 4;
 }

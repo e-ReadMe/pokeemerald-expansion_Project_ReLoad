@@ -350,6 +350,7 @@ enum __attribute__((packed)) Ability
     ABILITY_317 = 317,
     ABILITY_SPICY_SPRAY = 318,
     ABILITY_AURA_GUARD = 319,
+    ABILITY_SPECIAL_ORDER = 320,
 
     
 //New digimon abilities
@@ -377,6 +378,7 @@ enum __attribute__((packed)) Ability
     ABILITY_PHOENIX_FEATHER = ABILITY_DEEP_SEA_SLUMBER + 1,//acts like a focus band, with a 66% chance to endure a hit that would otherwise knock the pokemon out.
 
     
+
     ABILITIES_COUNT_GEN9,
     ABILITIES_COUNT = ABILITIES_COUNT_GEN9,
 };
