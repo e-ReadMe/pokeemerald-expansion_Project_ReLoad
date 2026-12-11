@@ -21,6 +21,11 @@ struct Digivolution
 //stage 4 -> 5 : level 35-50. with three stat requirements
 //stage 5 -> 6 : level 50-70. with four stat requirements
 //stage 6 -> 7 : level 70+. with six stat requirements
+
+// this is only for evolutions accessible through the digivice menu.
+// mistake evolutions are 'normal' evolutions, modified through the species_info files (e.g. digi_1997-1999.h) 
+// as 'max happiness' evolutions. 
+
 //-----------------------------------------------------------------
 //1997-1999 Digimon Digivolution Tables
 //-----------------------------------------------------------------
@@ -159,7 +164,7 @@ static const struct Digivolution sMochimonDigivolveTable[] = {
     #if digi_2000
     {0, 14, 0, 19, 0, 0, SPECIES_KOKABUTERIMON}, // 8/17/28
     #endif
-    {0, 0, 0, 20, 0, 0, SPECIES_KUNEMON}, // 9/16/23
+    {0, 0, 0, 20, 0, 0, SPECIES_KUNEMON}, // 9/16/23 // connects to poyomon
     {0, 0, 0, 0, 25, 0, SPECIES_DOKUNEMON}, // 8/12/15
     {0, 0, 20, 0, 0, 0, SPECIES_GOTSUMON}, // 10/20/30
     {0, 0, 0, 0, 0, 0, SPECIES_BUBBMON}, // devolution. Keep as the last spot
@@ -226,9 +231,10 @@ static const struct Digivolution sPukamonDigivolveTable[] = {
 static const struct Digivolution sPyokomonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
     {0, 0, 0, 16, 0, 0, SPECIES_PIYOMON}, // 7/15/22
-    {39, 0, 0, 0, 0, 0, SPECIES_PALMON}, // 11/15/17
-    {0, 23, 0, 0, 0, 0, SPECIES_FLORAMON}, // 8/15/20
-    {0, 0, 16, 0, 0, 0, SPECIES_ALRAUMON}, // 7/15/22
+    {39, 0, 0, 0, 0, 0, SPECIES_PALMON}, // 11/15/17 // connects to tanemon
+    {0, 23, 0, 0, 0, 0, SPECIES_FLORAMON}, // 8/15/20 // connects to tanemon
+    {0, 0, 16, 0, 0, 0, SPECIES_PENMON}, // 7/15/22 // connects to bukamon. stats should be re-looked at
+    //{0, 0, 16, 0, 0, 0, SPECIES_ALRAUMON}, // 7/15/22 // removed(?) too much redundancy with tanemon
     {0, 0, 0, 0, 0, 32, SPECIES_MUCHOMON}, // 10/15/19
     {0, 0, 0, 0, 0, 0, SPECIES_NYOKIMON}, // devolution. Keep as the last spot
     DIGIVOLUTION_END
@@ -254,7 +260,7 @@ static const struct Digivolution sTokomonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
     {0, 0, 0, 0, 0, 24, SPECIES_PATAMON}, // 8/14/18
     {0, 22, 0, 0, 0, 0, SPECIES_TSUKAIMON}, // 8/15/20
-    {0, 0, 0, 19, 0, 0, SPECIES_KUNEMON}, // 8/15/22
+    {0, 0, 0, 19, 0, 0, SPECIES_KUNEMON}, // 8/15/22 //connects to mochimon
     #if digi_2000
     {40, 0, 20, 0, 20, 0, SPECIES_PILLOMON}, // 11/17/24
     #endif
@@ -281,10 +287,10 @@ static const struct Digivolution sTsunomonDigivolveTable[] = {
 //SPECIES_AGUMON
 static const struct Digivolution sAgumonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {0, 45, 40, 0, 0, 0, SPECIES_GREYMON}, // 17/28/36
+    {0, 45, 40, 0, 0, 0, SPECIES_GREYMON}, // 17/28/36 //shared with goblimon
     {0, 0, 0, 50, 48, 0, SPECIES_TYRANNOMON}, // 18/30/38
-    {0, 0, 0, 60, 0, 0, SPECIES_COELAMON}, // 20/32/39
-    {0, 50, 0, 0, 0, 0, SPECIES_CYCLOMON}, // 19/32/40
+    {0, 0, 0, 60, 0, 0, SPECIES_COELAMON}, // 20/32/39 //shared with gizamon
+    //{0, 50, 0, 0, 0, 0, SPECIES_CYCLOMON}, // 19/32/40 //too much redundancy with gizamon
     {0, 45, 0, 55, 0, 0, SPECIES_OGREMON}, // 18/29/36
     #if digi_2007
     {0, 0, 45, 0, 45, 0, SPECIES_COREDRAMON_GREEN}, // 18/31/39
@@ -314,11 +320,11 @@ static const struct Digivolution sYukiagumonDigivolveTable[] = {
 //SPECIES_BAKUMON
 static const struct Digivolution sBakumonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {0, 35, 0, 55, 0, 0, SPECIES_BAKEMON}, // 19/31/38
+    //{0, 35, 0, 55, 0, 0, SPECIES_BAKEMON}, // 19/31/38 changed to mistake evolution
     {0, 35, 50, 0, 0, 0, SPECIES_DARKLIZARMON}, // 18/30/38
     {0, 0, 0, 50, 0, 45, SPECIES_GURURUMON}, // 18/32/41
     {0, 0, 50, 0, 60, 0, SPECIES_MONOCHROMON}, // 19/30/37
-    {0, 40, 0, 0, 0, 40, SPECIES_SHIMAUNIMON}, // 18/34/45
+    {0, 40, 0, 0, 0, 40, SPECIES_UNIMON}, // 18/34/45
     #if digi_2000
     {0, 35, 0, 0, 65, 0, SPECIES_BOARMON}, // 21/33/40
     {80, 35, 0, 0, 0, 0, SPECIES_BULLMON}, // 23/30/38
@@ -336,7 +342,7 @@ static const struct Digivolution sBetamonDigivolveTable[] = {
     #if digi_2024
     {0, 0, 50, 45, 0, 0, SPECIES_LANDRAMON}, // 18/30/38
     #endif
-    {75, 0, 0, 0, 45, 0, SPECIES_GEKOMON}, // 20/26/33
+    //{75, 0, 0, 0, 45, 0, SPECIES_GEKOMON}, // 20/26/33 changed to mistake evo
     #if digi_2002
     {0, 60, 50, 0, 0, 0, SPECIES_DINOHUMON}, // 19/30/37
     #endif
@@ -347,10 +353,10 @@ static const struct Digivolution sBetamonDigivolveTable[] = {
 //SPECIES_MODOKIBETAMON
 static const struct Digivolution sModokibetamonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {0, 0, 0, 0, 0, 0, SPECIES_GEKOMON},
-    {0, 0, 0, 0, 0, 0, SPECIES_GESOMON},
+    {0, 0, 0, 0, 0, 0, SPECIES_TOGEMON},
+    //{0, 0, 0, 0, 0, 0, SPECIES_GESOMON}, too much redundancy with ganimon
     {0, 0, 0, 0, 0, 0, SPECIES_NISEDRIMOGEMON},
-    {0, 0, 0, 0, 0, 0, SPECIES_SHELLMON},
+    {0, 0, 0, 0, 0, 0, SPECIES_MORISHELLMON},
     {0, 0, 0, 0, 0, 0, SPECIES_KOROMON}, //devolution. Keep as the last spot
     DIGIVOLUTION_END
 };
@@ -358,10 +364,10 @@ static const struct Digivolution sModokibetamonDigivolveTable[] = {
 //SPECIES_CANDMON
 static const struct Digivolution sCandmonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {0, 25, 0, 0, 30, 0, SPECIES_BAKEMON}, // 11/22/29
+    //{0, 25, 0, 0, 30, 0, SPECIES_BAKEMON}, // 11/22/29 // shared with bakumon. changed to mistake evo
     {0, 0, 30, 45, 0, 0, SPECIES_MERAMON}, // 13/20/25
-    {0, 30, 0, 0, 0, 0, SPECIES_DARKLIZARMON}, // 14/27/37
-    {0, 35, 0, 0, 0, 30, SPECIES_DEVIMON}, // 16/32/43
+    {0, 30, 0, 0, 0, 0, SPECIES_FLARELIZARMON}, // 14/27/37 //shared with bakumon
+    //{0, 35, 0, 0, 0, 30, SPECIES_DEVIMON}, // 16/32/43 too much redundancy
     {0, 0, 0, 50, 35, 0, SPECIES_WIZARMON}, // 15/23/29
     #if digi_2002
     {60, 0, 0, 45, 0, 0, SPECIES_FLAWIZARMON}, // 16/22/24
@@ -373,16 +379,17 @@ static const struct Digivolution sCandmonDigivolveTable[] = {
 //SPECIES_CHUUMON
 static const struct Digivolution sChuumonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {55, 0, 0, 0, 0, 0, SPECIES_SUKAMON}, // 15/20/22
+    {55, 0, 0, 0, 0, 0, SPECIES_SUKAMON}, // 15/20/22 //should it be made  a mistake evo? or kept as a normal one, even though sukamon is usually a mistake evo
+    {50, 25, 0, 0, 0, 0, SPECIES_TYRANNOMON}, // 14/18/20
     #if digi_2000
     {0, 40, 0, 0, 0, 0, SPECIES_DOGMON}, // 14/23/29
     {0, 0, 0, 0, 0, 0, SPECIES_SALAMANDAMON},
     {0, 0, 0, 0, 0, 0, SPECIES_PUCCHIEMON},
     #endif
-    {0, 0, 0, 30, 0, 0, SPECIES_NUMEMON}, // 14/27/37
-    {0, 0, 0, 0, 40, 0, SPECIES_GEREMON}, // 16/28/37
-    {0, 0, 0, 0, 0, 85, SPECIES_NANIMON}, // 18/24/28
-    {0, 0, 45, 0, 0, 0, SPECIES_PLATINUMSUKAMON}, // 18/32/41
+    //{0, 0, 0, 30, 0, 0, SPECIES_NUMEMON}, // 14/27/37 mistake evo
+    //{0, 0, 0, 0, 40, 0, SPECIES_GEREMON}, // 16/28/37 mistake evo
+    //{0, 0, 0, 0, 0, 85, SPECIES_NANIMON}, // 18/24/28 mistake evo
+    //{0, 0, 45, 0, 0, 0, SPECIES_PLATINUMSUKAMON}, // 18/32/41 mistake evo
     {0, 0, 0, 0, 0, 0, SPECIES_PAGUMON}, // devolution. Keep as the last spot
     DIGIVOLUTION_END
 };
@@ -394,7 +401,7 @@ static const struct Digivolution sElecmonDigivolveTable[] = {
     #if digi_2013
     {70, 30, 0, 0, 0, 0, SPECIES_AGIOMON}, // 20/27/37
     #endif
-    {0, 30, 0, 0, 0, 60, SPECIES_GARURUMON}, // 18/27/37
+    {0, 30, 0, 0, 0, 60, SPECIES_SEADRAMON}, // 18/27/37
     {0, 0, 50, 0, 45, 0, SPECIES_CENTARUMON}, // devolution. Keep as the last spot
     #if digi_2020
     {0, 0, 0, 50, 0, 55, SPECIES_RUNNERMON}, // 17/28/34
@@ -410,7 +417,7 @@ static const struct Digivolution sElecmonDigivolveTable[] = {
 static const struct Digivolution sFloramonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
     {0, 0, 45, 45, 0, 0, SPECIES_KIWIMON}, // 17/29/36
-    {0, 35, 0, 0, 0, 0, SPECIES_VEGIMON}, // 13/22/28
+    //{0, 35, 0, 0, 0, 0, SPECIES_VEGIMON}, // 13/22/28 mistake evo
     {0, 45, 45, 0, 0, 0, SPECIES_IGAMON}, // 17/29/37
     {0, 0, 50, 0, 50, 0, SPECIES_WOODMON}, // 17/26/32
     #if digi_2000
@@ -427,9 +434,10 @@ static const struct Digivolution sFloramonDigivolveTable[] = {
 //SPECIES_GABUMON
 static const struct Digivolution sGabumonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {0, 0, 0, 35, 0, 45, SPECIES_GARURUMON}, // 16/26/32
-    {0, 0, 0, 35, 40, 0, SPECIES_CENTARUMON}, // 15/26/34
+    {0, 0, 0, 35, 0, 45, SPECIES_GARURUMON}, // 16/26/32 
+    {0, 0, 0, 35, 40, 0, SPECIES_CENTARUMON}, // 15/26/34 //shared with elecmon
     {80, 50, 0, 0, 0, 0, SPECIES_DRIMOGEMON}, // 20/26/30
+    {0, 35, 20, 0, 0, 0, SPECIES_CYCLOMON}, // 15/29/37
     #if digi_2000
     {0, 50, 45, 0, 0, 0, SPECIES_BULLMON}, // 17/30/38
     #endif
@@ -449,6 +457,7 @@ static const struct Digivolution sPsychemonDigivolveTable[] = {
     {0, 0, 0, 35, 0, 55, SPECIES_GURURUMON}, // 17/26/32
     {73, 40, 0, 0, 0, 0, SPECIES_NISEDRIMOGEMON}, // 19/25/31
     {0, 40, 0, 0, 0, 60, SPECIES_HANUMON}, // 19/29/35
+    {0, 0, 35, 0, 30, 0, SPECIES_TSUCHIDARUMON}, // 13/21/27
     #if digi_2000
     {0, 0, 40, 0, 40, 0, SPECIES_MOOSEMON}, // 16/28/37
     #endif
@@ -467,7 +476,7 @@ static const struct Digivolution sGanimonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
     {0, 35, 0, 40, 0, 0, SPECIES_COELAMON}, // 15/25/31
     {0, 40, 55, 0, 0, 0, SPECIES_EBIDRAMON}, // 16/28/37
-    {0, 0, 0, 40, 0, 30, SPECIES_GESOMON}, // 15/30/42
+    //{0, 0, 0, 40, 0, 30, SPECIES_GESOMON}, // 15/30/42 too much redundancy
     {0, 0, 55, 45, 0, 0, SPECIES_SHELLMON}, // 17/28/35
     {0, 35, 0, 0, 0, 30, SPECIES_SNIMON}, // 15/30/42
     #if digi_2000
@@ -483,8 +492,9 @@ static const struct Digivolution sGazimonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
     {75, 45, 0, 0, 0, 0, SPECIES_DELTAMON}, // 19/26/32
     {0, 45, 0, 0, 0, 50, SPECIES_DEVIDRAMON}, // 17/27/34
-    {0, 0, 40, 0, 45, 0, SPECIES_SUKAMON}, // 15/23/29
-    {0, 0, 45, 30, 0, 0, SPECIES_DARKTYRANNOMON}, // 16/27/37`
+    //{0, 0, 40, 0, 45, 0, SPECIES_SUKAMON}, // 15/23/29 // mistake evo
+    {0, 0, 45, 30, 0, 0, SPECIES_DARKTYRANNOMON}, // 16/27/37
+    {0, 0, 0, 25, 0, 55, SPECIES_HANUMON}, // 19/30/38
     #if digi_2000
     {0, 45, 0, 0, 0, 50, SPECIES_BLACKTAILMON}, // 17/27/34
     {0, 45, 0, 30, 0, 0, SPECIES_GAOGAMON}, // 16/27/37
@@ -502,7 +512,7 @@ static const struct Digivolution sGizamonDigivolveTable[] = {
     {75, 45, 0, 0, 0, 0, SPECIES_CYCLOMON}, // 19/25/30
     {0, 50, 40, 0, 0, 0, SPECIES_EBIDRAMON}, // 17/28/34
     {0, 0, 0, 50, 0, 40, SPECIES_ICEDEVIMON}, // 16/26/34
-    {0, 0, 40, 50, 0, 0, SPECIES_SHELLMON}, // 16/26/34
+    //{0, 0, 40, 50, 0, 0, SPECIES_SHELLMON}, // 16/26/34 too much redundancy with modokibetamon and ganimon
     #if digi_2000
     {0, 0, 0, 0, 40, 40, SPECIES_MANTARAYMON}, // 15/26/34
     #endif
@@ -513,10 +523,11 @@ static const struct Digivolution sGizamonDigivolveTable[] = {
 //SPECIES_GOBLIMON
 static const struct Digivolution sGoblimonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {0, 45, 0, 40, 0, 0, SPECIES_OGREMON}, // 15/25/31
+    {0, 45, 0, 40, 0, 0, SPECIES_OGREMON}, // 15/25/31 //shared with agumon
     {65, 45, 0, 0, 0, 0, SPECIES_DELTAMON}, // 19/26/30
-    {0, 50, 50, 0, 0, 0, SPECIES_GREYMON}, // 17/28/34
+    {0, 50, 50, 0, 0, 0, SPECIES_GREYMON}, // 17/28/34 //shared with agumon
     {0, 0, 0, 45, 0, 35, SPECIES_DEVIMON}, // 17/28/35
+    {0, 0, 0, 35, 35, 0, SPECIES_GORIMON}, // 13/21/27
     {0, 0, 0, 0, 0, 0, SPECIES_PAGUMON}, //devolution. Keep as the last spot
     #if digi_2020
     {0, 0, 0, 0, 0, 0, SPECIES_ONIBIMON}, //devolution. Keep as the last spot
@@ -528,8 +539,10 @@ static const struct Digivolution sGoblimonDigivolveTable[] = {
 static const struct Digivolution sShamamonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
     {0, 33, 0, 33, 0, 0, SPECIES_FUGAMON}, // 13/25/32
-    {0, 0, 0, 35, 55, 0, SPECIES_SOULMON}, // 17/27/34
+    //{0, 0, 0, 35, 55, 0, SPECIES_SOULMON}, // 17/27/34 mistake evo
+    {0, 0, 0, 35, 55, 0, SPECIES_HANUMON}, // 17/27/34 mistake evo
     {65, 0, 0, 40, 0, 0, SPECIES_MINOTAURMON}, // 18/31/40
+    {0, 30, 40, 0, 0, 0, SPECIES_MUSYAMON}, // 14/23/29
     #if digi_2000
     {0, 0, 45, 0, 0, 45, SPECIES_SEPIKMON}, // 17/28/35
     #endif
@@ -544,7 +557,7 @@ static const struct Digivolution sShamamonDigivolveTable[] = {
 static const struct Digivolution sSnowgoblimonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
     {0, 40, 0, 45, 0, 0, SPECIES_HYOGAMON}, // 15/25/31
-    {0, 0, 0, 50, 0, 40, SPECIES_ICEDEVIMON}, // 17/27/34
+    {0, 0, 0, 50, 0, 40, SPECIES_ICEDEVIMON}, // 17/27/34f
     {0, 0, 45, 0, 45, 0, SPECIES_ICEMON}, // 17/28/35
     {0, 45, 45, 0, 0, 0, SPECIES_MOJYAMON}, // 17/28/35
     {0, 0, 0, 50, 45, 0, SPECIES_YUKIDARUMON}, // 17/26/32
@@ -558,14 +571,14 @@ static const struct Digivolution sSnowgoblimonDigivolveTable[] = {
 //SPECIES_GOMAMON
 static const struct Digivolution sGomamonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {70, 0, 0, 0, 35, 0, SPECIES_IKKAKUMON}, // 18/24/29
+    {0, 50, 40, 0, 0, 0, SPECIES_IKKAKUMON}, // 18/24/29
     #if digi_2000
     {0, 0, 0, 0, 40, 40, SPECIES_MANTARAYMON}, // 15/26/34
     {0, 0, 0, 0, 40, 45, SPECIES_ORCAMON}, // 17/28/35
     {0, 0, 0, 40, 40, 0, SPECIES_SORCERMON}, // 15/26/34
     #endif
     {0, 0, 0, 40, 0, 45, SPECIES_RUKAMON}, // 17/28/35
-    {0, 50, 40, 0, 0, 0, SPECIES_MOJYAMON}, // 16/25/31
+    {70, 0, 0, 0, 35, 0, SPECIES_WHAMON_ADULT}, // 16/25/31
     {0, 0, 0, 0, 0, 0, SPECIES_PUKAMON}, // devolution. Keep as the last spot
     DIGIVOLUTION_END
 };
@@ -597,7 +610,7 @@ static const struct Digivolution sHagurumonDigivolveTable[] = {
     {70, 0, 0, 30, 0, 0, SPECIES_BOMBERNANIMON}, // 19/25/33
     {0, 0, 46, 0, 60, 0, SPECIES_KONGOUMON}, // 20/33/43
     #endif
-    {0, 0, 35, 35, 0, 0, SPECIES_CLOCKMON}, // 15/29/38
+    {0, 0, 35, 35, 0, 0, SPECIES_TANKMON}, // 15/29/38
     {0, 37, 39, 0, 0, 0, SPECIES_GUARDROMON}, // 16/28/36
     {0, 0, 0, 30, 50, 0, SPECIES_MECHANORIMON}, // 16/26/33
     {0, 0, 0, 0, 0, 0, SPECIES_CAPRIMON}, // devolution. Keep as the last spot
@@ -629,7 +642,7 @@ static const struct Digivolution sKunemonDigivolveTable[] = {
     {0, 0, 0, 45, 0, 30, SPECIES_FLYMON}, // 16/29/41
     {0, 45, 0, 0, 0, 30, SPECIES_KUWAGAMON}, // 16/29/41
     {0, 40, 0, 40, 0, 0, SPECIES_SNIMON}, // 14/23/29
-    {0, 0, 0, 35, 0, 25, SPECIES_YANMAMON}, // 12/23/32
+    //{0, 0, 0, 35, 0, 25, SPECIES_YANMAMON}, // 12/23/32 mistake evo
     {0, 0, 0, 0, 0, 0, SPECIES_TOKOMON}, // devolution. Keep as the last spot
     {0, 0, 0, 0, 0, 0, SPECIES_MOCHIMON}, // devolution. Keep as the last spot
     #if digi_2000
@@ -644,10 +657,10 @@ static const struct Digivolution sDokunemonDigivolveTable[] = {
     #if digi_2002
     {0, 45, 35, 0, 0, 0, SPECIES_ARBORMON}, // 16/27/34
     #endif
-    {0, 0, 0, 55, 0, 40, SPECIES_SANDYANMAMON}, // 16/25/31
+    //{0, 0, 0, 55, 0, 40, SPECIES_SANDYANMAMON}, // 16/25/31 mistake evo
     {0, 0, 35, 60, 0, 0, SPECIES_MORISHELLMON}, // 18/27/34
     {70, 0, 0, 60, 0, 0, SPECIES_DOKUGUMON}, // 20/26/31
-    {65, 40, 0, 0, 0, 0, SPECIES_ZASSOUMON}, // 18/24/29
+    //{65, 40, 0, 0, 0, 0, SPECIES_ZASSOUMON}, // 18/24/29 mistake evo
     {0, 0, 0, 0, 0, 0, SPECIES_MOCHIMON}, //devolution. Keep as the last spot
     #if digi_2000
     {0, 0, 0, 0, 0, 0, SPECIES_MINOMON}, //devolution. Keep as the last spot
@@ -659,6 +672,8 @@ static const struct Digivolution sDokunemonDigivolveTable[] = {
 static const struct Digivolution sMushmonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
     {0, 0, 50, 0, 50, 0, SPECIES_WOODMON}, // 17/26/32
+    {60, 0, 40, 0, 0, 0, SPECIES_TSUCHIDARUMON}, // 16/22/25
+    {55, 50, 0, 0, 0, 0, SPECIES_FUGAMON}, // 15/22/27
     #if digi_2002
     {0, 55, 50, 0, 0, 0, SPECIES_ARBORMON}, // 17/26/32
     #endif
@@ -672,7 +687,7 @@ static const struct Digivolution sMushmonDigivolveTable[] = {
     #if digi_2022
     {0, 60, 0, 0, 50, 0, SPECIES_CHAMBLEMON}, // 18/27/33
     #endif
-    {65, 55, 0, 0, 0, 0, SPECIES_REDVEGIMON}, // 18/25/30
+    {65, 55, 0, 0, 0, 0, SPECIES_REDVEGIMON}, // 18/25/30 typically a mistake evo but leave as a selectable evo? 
     {0, 0, 0, 0, 0, 0, SPECIES_TANEMON}, // devolution. Keep as the last spot
     #if digi_2006
     {0, 0, 0, 0, 0, 0, SPECIES_BUDMON}, // devolution. Keep as the last spot
@@ -683,8 +698,8 @@ static const struct Digivolution sMushmonDigivolveTable[] = {
 //SPECIES_OTAMAMON
 static const struct Digivolution sOtamamonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {70, 0, 0, 0, 0, 40, SPECIES_GEKOMON}, // 18/23/29
-    {0, 0, 0, 40, 0, 45, SPECIES_GIROMON}, // 16/27/33
+    {70, 0, 0, 0, 0, 40, SPECIES_GEKOMON}, // 18/23/29 
+    {0, 0, 0, 40, 0, 45, SPECIES_WHAMON_ADULT}, // 16/27/33
     {0, 0, 0, 40, 0, 45, SPECIES_THUNDERBALLMON}, // 16/27/33
     {0, 40, 35, 0, 0, 0, SPECIES_REVOLMON}, // 15/25/31
     {0, 0, 35, 40, 0, 0, SPECIES_STARMON}, // 15/25/31
@@ -719,7 +734,8 @@ static const struct Digivolution sPalmonDigivolveTable[] = {
 //SPECIES_ALRAUMON
 static const struct Digivolution sAlraumonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {65, 0, 0, 35, 0, 0, SPECIES_ZASSOUMON}, // 18/24/31
+    {65, 0, 0, 35, 0, 0, SPECIES_ZASSOUMON}, // 18/24/31 typically a mistake evo
+    {0, 45, 50, 0, 0, 0, SPECIES_TUSKMON}, // 15/24/29 typically a mistake evo
     #if digi_2000
     {0, 50, 0, 0, 50, 0, SPECIES_CHAMELEMON}, // 20/35/44
     #endif
@@ -740,6 +756,7 @@ static const struct Digivolution sPatamonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
     {0, 0, 0, 55, 70, 0, SPECIES_ANGEMON}, // 20/29/36
     {0, 30, 0, 0, 0, 30, SPECIES_UNIMON}, // 14/27/37
+    {55, 0, 0, 45, 0, 0, SPECIES_GORIMON}, // 15/23/29
     #if digi_2000
     {0, 0, 0, 0, 60, 30, SPECIES_PEGASMON}, // 17/27/37
     {0, 30, 50, 0, 0, 0, SPECIES_PRARIEMON}, // 16/27/37
@@ -778,10 +795,11 @@ static const struct Digivolution sTsukaimonDigivolveTable[] = {
 //SPECIES_PENMON
 static const struct Digivolution sPenmonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {0, 0, 0, 0, 0, 0, SPECIES_KOKATORIMON},
-    {0, 0, 0, 0, 0, 0, SPECIES_KIWIMON},
-    {0, 0, 0, 0, 0, 0, SPECIES_WHAMON_ADULT},
-    {0, 0, 0, 0, 0, 0, SPECIES_MOJYAMON},
+    {0, 20, 0, 45, 0, 0, SPECIES_KOKATORIMON}, // 14/23/28
+    {0, 0, 0, 45, 0, 30, SPECIES_KIWIMON}, // 14/23/28
+    {65, 0, 0, 40, 0, 0, SPECIES_WHAMON_ADULT}, // 17/22/25
+    {60, 20, 0, 0, 0, 0, SPECIES_MOJYAMON}, // 15/20/25
+    {0, 0, 0, 40, 0, 35, SPECIES_RUKAMON}, // 13/23/29
     #if digi_2002
     {0, 0, 0, 0, 0, 0, SPECIES_CHACKMON},
     {0, 0, 0, 0, 0, 0, SPECIES_BLIZZARMON},
@@ -803,7 +821,9 @@ static const struct Digivolution sPenmonDigivolveTable[] = {
 //SPECIES_MUCHOMON
 static const struct Digivolution sMuchomonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {0, 0, 0, 0, 0, 0, SPECIES_AKATORIMON},
+    {0, 30, 0, 25, 0, 0, SPECIES_AKATORIMON}, // 12/20/27 typically a mistake evo
+    {0, 0, 0, 30, 0, 30, SPECIES_AIRDRAMON}, // 13/24/33
+    {60, 35, 0, 0, 0, 0, SPECIES_OGREMON}, // 15/24/31
     #if digi_2006
     {0, 0, 0, 0, 0, 0, SPECIES_PECKMON},
     {0, 0, 0, 0, 0, 0, SPECIES_DIATRYMON},
@@ -811,7 +831,6 @@ static const struct Digivolution sMuchomonDigivolveTable[] = {
     #if digi_2000
     {0, 0, 0, 0, 0, 0, SPECIES_AQUILAMON},
     #endif
-    {0, 0, 0, 0, 0, 0, SPECIES_AIRDRAMON},
     {0, 0, 0, 0, 0, 0, SPECIES_PYOKOMON}, //devolution. Keep as the last spot
     #if digi_2000
     {0, 0, 0, 0, 0, 0, SPECIES_POROMON}, //devolution. Keep as the last spot
@@ -822,10 +841,10 @@ static const struct Digivolution sMuchomonDigivolveTable[] = {
 //SPECIES_PICODEVIMON
 static const struct Digivolution sPicodevimonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
-    {0, 0, 0, 0, 0, 0, SPECIES_DEVIMON},
-    {0, 0, 0, 0, 0, 0, SPECIES_DEVIDRAMON},
-    {0, 0, 0, 0, 0, 0, SPECIES_RAREMON},
-    {0, 0, 0, 0, 0, 0, SPECIES_EVILMON},
+    {0, 0, 0, 30, 30, 0, SPECIES_DEVIMON}, // 12/22/29
+    {55, 0, 0, 0, 0, 45, SPECIES_EVILMON}, // 14/19/23
+    {0, 40, 30, 0, 0, 0, SPECIES_MUSYAMON}, // 13/22/29
+
     #if digi_2000
     {0, 0, 0, 0, 0, 0, SPECIES_SETHMON},
     {0, 0, 0, 0, 0, 0, SPECIES_GARGOMON},
@@ -840,10 +859,11 @@ static const struct Digivolution sPicodevimonDigivolveTable[] = {
 //SPECIES_PIYOMON
 static const struct Digivolution sPiyomonDigivolveTable[] = {
 //  HP Atk Def SA SD Spd
+    {0, 0, 0, 35, 0, 30, SPECIES_BIRDRAMON}, // 12/22/28
+    {0, 0, 0, 0, 36, 30, SPECIES_SABERDRAMON}, // 12/22/28
+    {65, 40, 0, 0, 0, 0, SPECIES_VEEDRAMON}, // 16/22/27
+    {0, 40, 0, 35, 0, 0, SPECIES_UNIMON}, // 14/22/27
     {0, 0, 0, 0, 0, 0, SPECIES_PYOKOMON}, //devolution. Keep as the last spot
-    {0, 0, 0, 0, 0, 0, SPECIES_BIRDRAMON},
-    {0, 0, 0, 0, 0, 0, SPECIES_SABERDRAMON},
-    {0, 0, 0, 0, 0, 0, SPECIES_VEEDRAMON},
     #if digi_2000
     {0, 0, 0, 0, 0, 0, SPECIES_AQUILAMON},
     {0, 0, 0, 0, 0, 0, SPECIES_POROMON}, //devolution. Keep as the last spot
