@@ -90,7 +90,8 @@ static void InitializeSwitchinCandidate(enum BattlerId switchinBattler, u32 monI
 
     for (enum BattlerId battlerIndex = 0; battlerIndex < gBattlersCount; battlerIndex++)
     {
-        if (switchinBattler == battlerIndex || !IsBattlerAlive(battlerIndex))
+        // NOTE: at time of writing, no AI switch logic is dependent up battler -> ally and/or ally -> battler damage being updated
+        if (switchinBattler == battlerIndex || IsBattlerAlly(switchinBattler, battlerIndex) || !IsBattlerAlive(battlerIndex))
             continue;
         SetBattlerStatStagesForSwitchin(switchinBattler, battlerIndex, switchinTerrain);
         SetBattlerHPChangeForSwitch(switchinBattler, battlerIndex);
@@ -1312,12 +1313,21 @@ static bool32 CanBattlerConsiderSwitch(enum BattlerId battler)
         return FALSE;
     if (gBattleMons[battler].volatiles.root)
         return FALSE;
-    if (IsAbilityPreventingEscape(battler))
-        return FALSE;
     if (gBattleStruct->battlerState[battler].commanderSpecies)
         return FALSE;
     if (gBattleTypeFlags & BATTLE_TYPE_ARENA)
         return FALSE;
+
+    enum BattlerId opposingBattler = GetOppositeBattler(battler);
+
+    if (AI_IsAbilityOnSide(opposingBattler, ABILITY_SHADOW_TAG)
+     && (B_SHADOW_TAG_ESCAPE >= GEN_4 && gAiLogicData->abilities[battler] != ABILITY_SHADOW_TAG))
+        return FALSE;
+    if (AI_IsAbilityOnSide(opposingBattler, ABILITY_ARENA_TRAP) && AI_IsBattlerGrounded(battler))
+        return FALSE;
+    if (AI_IsAbilityOnSide(opposingBattler, ABILITY_MAGNET_PULL) && IS_BATTLER_OF_TYPE(battler, TYPE_STEEL))
+        return FALSE;
+
     return TRUE;
 }
 

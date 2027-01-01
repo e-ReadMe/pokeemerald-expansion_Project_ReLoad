@@ -3328,3 +3328,198 @@ void CategoryIcons_LoadSpritesGfx(void)
     LoadCompressedSpriteSheet(&gSpriteSheet_CategoryIcons);
     LoadSpritePalette(&gSpritePal_CategoryIcons);
 }
+
+#define tState    data[0]
+#define tSpriteId data[1]
+#define tWeather  data[2]
+#define TAG_WEATHER_INDICATOR_GFX 0x7825
+#define TAG_WEATHER_INDICATOR_PAL 0x7825
+#define INDICATOR_STATE_DRAW_SPRITE 0
+#define INDICATOR_STATE_SLIDE_IN    1
+#define INDICATOR_STATE_SLIDE_END   2
+#define INDICATOR_STATE_WAIT        3
+#define INDICATOR_STATE_SLIDE_OUT   4
+#define INDICATOR_STATE_REMOVE      5
+
+static const u32 sSunIndicatorGfx[] = INCGFX_U32("graphics/battle_interface/weather_indicators/sun.png", ".4bpp.smol");
+static const u16 sSunIndicatorPal[] = INCGFX_U16("graphics/battle_interface/weather_indicators/sun.png", ".gbapal");
+static const u32 sRainIndicatorGfx[] = INCGFX_U32("graphics/battle_interface/weather_indicators/rain.png", ".4bpp.smol");
+static const u16 sRainIndicatorPal[] = INCGFX_U16("graphics/battle_interface/weather_indicators/rain.png", ".gbapal");
+static const u32 sSandstormIndicatorGfx[] = INCGFX_U32("graphics/battle_interface/weather_indicators/sandstorm.png", ".4bpp.smol");
+static const u16 sSandstormIndicatorPal[] = INCGFX_U16("graphics/battle_interface/weather_indicators/sandstorm.png", ".gbapal");
+static const u32 sSnowIndicatorGfx[] = INCGFX_U32("graphics/battle_interface/weather_indicators/snow.png", ".4bpp.smol");
+static const u16 sSnowIndicatorPal[] = INCGFX_U16("graphics/battle_interface/weather_indicators/snow.png", ".gbapal");
+static const u32 sHailIndicatorGfx[] = INCGFX_U32("graphics/battle_interface/weather_indicators/hail.png", ".4bpp.smol");
+static const u16 sHailIndicatorPal[] = INCGFX_U16("graphics/battle_interface/weather_indicators/hail.png", ".gbapal");
+static const u32 sFogIndicatorGfx[] = INCGFX_U32("graphics/battle_interface/weather_indicators/fog.png", ".4bpp.smol");
+static const u16 sFogIndicatorPal[] = INCGFX_U16("graphics/battle_interface/weather_indicators/fog.png", ".gbapal");
+static const u32 sIntenseSunIndicatorGfx[] = INCGFX_U32("graphics/battle_interface/weather_indicators/intense_sun.png", ".4bpp.smol");
+static const u16 sIntenseSunIndicatorPal[] = INCGFX_U16("graphics/battle_interface/weather_indicators/intense_sun.png", ".gbapal");
+static const u32 sHeavyRainIndicatorGfx[] = INCGFX_U32("graphics/battle_interface/weather_indicators/heavy_rain.png", ".4bpp.smol");
+static const u16 sHeavyRainIndicatorPal[] = INCGFX_U16("graphics/battle_interface/weather_indicators/heavy_rain.png", ".gbapal");
+static const u32 sStrongWindIndicatorGfx[] = INCGFX_U32("graphics/battle_interface/weather_indicators/strong_wind.png", ".4bpp.smol");
+static const u16 sStrongWindIndicatorPal[] = INCGFX_U16("graphics/battle_interface/weather_indicators/strong_wind.png", ".gbapal");
+
+static const struct CompressedSpriteSheet sSpriteSheet_WeatherIndicators[] =
+{
+    [BATTLE_WEATHER_RAIN - 1]          = {sRainIndicatorGfx,       0x200, TAG_WEATHER_INDICATOR_GFX},
+    [BATTLE_WEATHER_RAIN_PRIMAL - 1]   = {sHeavyRainIndicatorGfx,  0x200, TAG_WEATHER_INDICATOR_GFX},
+    [BATTLE_WEATHER_RAIN_DOWNPOUR - 1] = {sRainIndicatorGfx,       0x200, TAG_WEATHER_INDICATOR_GFX},
+    [BATTLE_WEATHER_SUN - 1]           = {sSunIndicatorGfx,        0x200, TAG_WEATHER_INDICATOR_GFX},
+    [BATTLE_WEATHER_SUN_PRIMAL - 1]    = {sIntenseSunIndicatorGfx, 0x200, TAG_WEATHER_INDICATOR_GFX},
+    [BATTLE_WEATHER_SANDSTORM - 1]     = {sSandstormIndicatorGfx,  0x200, TAG_WEATHER_INDICATOR_GFX},
+    [BATTLE_WEATHER_HAIL - 1]          = {sHailIndicatorGfx,       0x200, TAG_WEATHER_INDICATOR_GFX},
+    [BATTLE_WEATHER_SNOW - 1]          = {sSnowIndicatorGfx,       0x200, TAG_WEATHER_INDICATOR_GFX},
+    [BATTLE_WEATHER_FOG - 1]           = {sFogIndicatorGfx,        0x200, TAG_WEATHER_INDICATOR_GFX},
+    [BATTLE_WEATHER_STRONG_WINDS - 1]  = {sStrongWindIndicatorGfx, 0x200, TAG_WEATHER_INDICATOR_GFX}
+};
+
+static const struct SpritePalette sSpritePalette_WeatherIndicators[] =
+{
+    [BATTLE_WEATHER_RAIN - 1]          = {sRainIndicatorPal,       TAG_WEATHER_INDICATOR_PAL},
+    [BATTLE_WEATHER_RAIN_PRIMAL - 1]   = {sHeavyRainIndicatorPal,  TAG_WEATHER_INDICATOR_PAL},
+    [BATTLE_WEATHER_RAIN_DOWNPOUR - 1] = {sRainIndicatorPal,       TAG_WEATHER_INDICATOR_PAL},
+    [BATTLE_WEATHER_SUN - 1]           = {sSunIndicatorPal,        TAG_WEATHER_INDICATOR_PAL},
+    [BATTLE_WEATHER_SUN_PRIMAL - 1]    = {sIntenseSunIndicatorPal, TAG_WEATHER_INDICATOR_PAL},
+    [BATTLE_WEATHER_SANDSTORM - 1]     = {sSandstormIndicatorPal,  TAG_WEATHER_INDICATOR_PAL},
+    [BATTLE_WEATHER_HAIL - 1]          = {sHailIndicatorPal,       TAG_WEATHER_INDICATOR_PAL},
+    [BATTLE_WEATHER_SNOW - 1]          = {sSnowIndicatorPal,       TAG_WEATHER_INDICATOR_PAL},
+    [BATTLE_WEATHER_FOG - 1]           = {sFogIndicatorPal,        TAG_WEATHER_INDICATOR_PAL},
+    [BATTLE_WEATHER_STRONG_WINDS - 1]  = {sStrongWindIndicatorPal, TAG_WEATHER_INDICATOR_PAL}
+};
+
+static const struct OamData sOamData_WeatherIndicator =
+{
+    .y = -8,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(32x16),
+    .x = 120,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(32x16),
+    .tileNum = 0,
+    .priority = 0,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
+static const struct SpriteTemplate sSpriteTemplate_WeatherIndicator =
+{
+    .tileTag = TAG_WEATHER_INDICATOR_GFX,
+    .paletteTag = TAG_WEATHER_INDICATOR_GFX,
+    .oam = &sOamData_WeatherIndicator,
+    .anims = gDummySpriteAnimTable,
+    .callback = SpriteCallbackDummy,
+};
+
+static void Task_WeatherIndicatorHandler(u8 taskId)
+{
+    switch (gTasks[taskId].tState)
+    {
+    case INDICATOR_STATE_DRAW_SPRITE:
+    {
+        enum BattleWeather currBattleWeather = GetBattleWeather(gTasks[taskId].tWeather) - 1;
+
+        LoadCompressedSpriteSheet(&sSpriteSheet_WeatherIndicators[currBattleWeather]);
+        LoadSpritePalette(&sSpritePalette_WeatherIndicators[currBattleWeather]);
+        gTasks[taskId].tSpriteId = CreateSprite(&sSpriteTemplate_WeatherIndicator, 120, -8, 0);
+
+        gTasks[taskId].tState++;
+        break;
+    }
+    case INDICATOR_STATE_SLIDE_IN:
+        if (gSprites[gTasks[taskId].tSpriteId].y < 8)
+            gSprites[gTasks[taskId].tSpriteId].y += 1;
+        else
+            gTasks[taskId].tState++;
+        break;
+    case INDICATOR_STATE_SLIDE_END:
+        gSprites[gTasks[taskId].tSpriteId].y = 8;
+        gTasks[taskId].tState++;
+        break;
+    case INDICATOR_STATE_WAIT:
+        break;
+    case INDICATOR_STATE_SLIDE_OUT:
+        if (gSprites[gTasks[taskId].tSpriteId].y > -8)
+            gSprites[gTasks[taskId].tSpriteId].y -= 1;
+        else
+            gTasks[taskId].tState++;
+        break;
+    case INDICATOR_STATE_REMOVE:
+        DestroySprite(&gSprites[gTasks[taskId].tSpriteId]);
+        FreeSpriteTilesByTag(TAG_WEATHER_INDICATOR_GFX);
+        FreeSpritePaletteByTag(TAG_WEATHER_INDICATOR_PAL);
+
+        DestroyTask(taskId);
+        break;
+    }
+}
+
+void ShowWeatherIndicator(bool32 instant)
+{
+    if (TESTING || !B_SHOW_WEATHER_INDICATOR)
+        return;
+
+    u32 weather = GetWeather();
+    if (weather == B_WEATHER_NONE)
+        return;
+
+    assertf (GetBattleWeather(weather) <= NELEMS(sSpriteSheet_WeatherIndicators)
+             && sSpriteSheet_WeatherIndicators[(GetBattleWeather(weather) - 1)].size != 0,
+             "Battle Weather %d has no indicator sprite",
+             GetBattleWeather(weather))
+    {
+
+        return;
+    }
+
+    u32 taskId = FindTaskIdByFunc(Task_WeatherIndicatorHandler);
+    if (taskId == TASK_NONE)
+    {
+        taskId = CreateTask(Task_WeatherIndicatorHandler, 1);
+        gTasks[taskId].tState = INDICATOR_STATE_DRAW_SPRITE;
+        gTasks[taskId].tSpriteId = SPRITE_NONE;
+        gTasks[taskId].tWeather = weather;
+        gTasks[taskId].func(taskId);
+        if (instant)
+        {
+            gTasks[taskId].tState = INDICATOR_STATE_SLIDE_END;
+            gTasks[taskId].func(taskId);
+        }
+    }
+}
+
+void HideWeatherIndicator(bool32 instant)
+{
+    if (TESTING || !B_SHOW_WEATHER_INDICATOR)
+        return;
+
+    u32 taskId = FindTaskIdByFunc(Task_WeatherIndicatorHandler);
+
+    if (taskId != TASK_NONE)
+    {
+        if (instant)
+        {
+            gTasks[taskId].tState = INDICATOR_STATE_REMOVE;
+            gTasks[taskId].func(taskId);
+        }
+        else
+        {
+            gTasks[taskId].tState = INDICATOR_STATE_SLIDE_OUT;
+        }
+    }
+}
+
+#undef tState
+#undef tSpriteId
+#undef tWeather
+#undef TAG_WEATHER_INDICATOR_GFX
+#undef TAG_WEATHER_INDICATOR_PAL
+#undef INDICATOR_STATE_DRAW_SPRITE
+#undef INDICATOR_STATE_SLIDE_IN
+#undef INDICATOR_STATE_SLIDE_END
+#undef INDICATOR_STATE_WAIT
+#undef INDICATOR_STATE_SLIDE_OUT
+#undef INDICATOR_STATE_REMOVE

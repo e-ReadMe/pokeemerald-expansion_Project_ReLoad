@@ -231,8 +231,12 @@ static void CB2_ReturnFromChooseBattleFrontierParty(void)
 
 void ReducePlayerPartyToSelectedMons(void)
 {
-    struct Pokemon party[MAX_FRONTIER_PARTY_SIZE];
-    int i;
+    assertf(gSelectedOrderFromParty[0] != 0, "Trying to reduce player party but no order was selected")
+    {
+        return;
+    }
+
+    struct Pokemon party[PARTY_SIZE];
 
     CpuFill32(0, party, sizeof party);
 
