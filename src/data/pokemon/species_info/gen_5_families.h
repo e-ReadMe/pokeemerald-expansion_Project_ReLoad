@@ -4483,7 +4483,7 @@ const struct SpeciesInfo gSpeciesInfoGen5[] =
             SIZE_32x32,
             SHADOW_SIZE_M,
             TRACKS_FOOT,
-            sAnimTable_Following_Asym,
+            sAnimTable_Following,
             gOverworldPalette_LilligantHisui,
             gShinyOverworldPalette_LilligantHisui
         )
@@ -7009,7 +7009,7 @@ const struct SpeciesInfo gSpeciesInfoGen5[] =
             SIZE_32x32,
             SHADOW_SIZE_M,
             TRACKS_FOOT,
-            sAnimTable_Following_Asym,
+            sAnimTable_Following,
             gOverworldPalette_ZoroarkHisui,
             gShinyOverworldPalette_ZoroarkHisui
         )
@@ -11008,7 +11008,7 @@ const struct SpeciesInfo gSpeciesInfoGen5[] =
             SIZE_32x32,
             SHADOW_SIZE_M,
             TRACKS_FOOT,
-            sAnimTable_Following_Asym,
+            sAnimTable_Following,
             gOverworldPalette_StunfiskGalar,
             gShinyOverworldPalette_StunfiskGalar
         )
@@ -13518,7 +13518,7 @@ const struct SpeciesInfo gSpeciesInfoGen5[] =
             SIZE_64x64,
             SHADOW_SIZE_M,
             TRACKS_FOOT,
-            sAnimTable_Following, //TODO: Asym
+            sAnimTable_Following,
             gOverworldPalette_Kyurem,
             gShinyOverworldPalette_Kyurem
         )

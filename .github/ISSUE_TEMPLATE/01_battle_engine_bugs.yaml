@@ -51,12 +51,9 @@ body:
       label: Version
       description: What version of pokeemerald-expansion are you using?
       options:
-        - 1.18.1 (Latest release)
+        - 1.17.2 (Latest release)
         - master (default, unreleased bugfixes)
         - upcoming (Edge)
-        - 1.18.0
-        - 1.17.3
-        - 1.17.2
         - 1.17.1
         - 1.17.0
         - 1.16.4

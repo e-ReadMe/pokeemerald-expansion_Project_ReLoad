@@ -359,7 +359,7 @@ BattleScript_MoveSwitchOpenPartyScreenRet:
 	return
 
 BattleScript_MoveSwitchOpenPartyScreenReturnWithNoAnim:
-	returntoball BS_ATTACKER, NO_FORM_CHANGE, PLAY_ANIM
+	returntoball BS_ATTACKER, FALSE
 	switchoutabilities BS_ATTACKER
 	openpartyscreen BS_ATTACKER, BattleScript_MoveSwitchEnd
 	waitstate
@@ -1122,7 +1122,7 @@ BattleScript_EffectHealingWishGen4:
 	openpartyscreen BS_ATTACKER, BattleScript_MoveEnd
 	waitstate
 	switchhandleorder BS_ATTACKER, 2
-	returntoball BS_ATTACKER, NO_FORM_CHANGE, PLAY_ANIM
+	returnatktoball
 	getswitchedmondata BS_ATTACKER
 	switchindataupdate BS_ATTACKER
 	hpthresholds BS_ATTACKER
@@ -2094,7 +2094,55 @@ BattleScript_EffectCurse::
 	datahpupdate BS_ATTACKER, ASSURANCE_DOUBLE
 	printstring STRINGID_PKMNLAIDCURSE
 	waitmessage B_WAIT_TIME_LONG
-	return
+	tryfaintmon BS_ATTACKER
+	goto BattleScript_MoveEnd
+
+BattleScript_CurseStatChange:
+	trymovestatchanges
+	goto BattleScript_MoveEnd
+
+BattleScript_EffectProtect::
+BattleScript_EffectEndure::
+	attackcanceler
+	setprotectlike
+	attackanimation
+	waitanimation
+	printfromtable gProtectLikeUsedStringIds
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_MoveEnd
+
+BattleScript_EffectSpikes::
+	attackcanceler
+	trysetspikes BattleScript_ButItFailed
+	attackanimation
+	waitanimation
+	printstring STRINGID_SPIKESSCATTERED
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_MoveEnd
+
+BattleScript_EffectForesight::
+	attackcanceler
+	jumpifgenconfiglowerthan CONFIG_B_FORESIGHT_FAIL, GEN_3, BattleScript_ForesightFailCheck
+	jumpifgenconfiglowerthan CONFIG_B_FORESIGHT_FAIL, GEN_5, BattleScript_ForesightSet
+BattleScript_ForesightFailCheck:
+	jumpifvolatile BS_TARGET, VOLATILE_FORESIGHT, BattleScript_ButItFailed
+BattleScript_ForesightSet:
+	setvolatile BS_TARGET, VOLATILE_FORESIGHT
+BattleScript_IdentifiedFoe:
+	attackanimation
+	waitanimation
+	printstring STRINGID_PKMNIDENTIFIED
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_MoveEnd
+
+BattleScript_EffectPerishSong::
+	attackcanceler
+	trysetperishsong BattleScript_ButItFailed
+	attackanimation
+	waitanimation
+	printstring STRINGID_FAINTINTHREE
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_MoveEnd
 
 BattleScript_TryDestinyKnotTarget:
 	jumpifnoholdeffect BS_ATTACKER, HOLD_EFFECT_DESTINY_KNOT, BattleScript_TryDestinyKnotTargetRet
@@ -2139,8 +2187,35 @@ BattleScript_EffectAttract::
 	call BattleScript_TryDestinyKnotAttacker
 	goto BattleScript_MoveEnd
 
-BattleScript_BatonPass::
-	returntoball BS_ATTACKER, NO_FORM_CHANGE, SKIP_ANIM
+BattleScript_PresentHeal::
+	attackcanceler
+	attackanimation
+	waitanimation
+	goto BattleScript_PresentHealGetTarget
+BattleScript_PresentHealNextTarget:
+	healthbarupdate BS_TARGET
+	datahpupdate BS_TARGET, ASSURANCE_DOUBLE
+	printstring STRINGID_PKMNREGAINEDHEALTH
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_MoveEnd
+BattleScript_PresentHealGetTarget:
+	getpossiblenexttarget BattleScript_PresentHealNextTarget
+	moveendfrom MOVEEND_ITEM_EFFECTS_ATTACKER_2
+	end
+
+BattleScript_EffectSafeguard::
+	attackcanceler
+	setsafeguard
+	goto BattleScript_PrintReflectLightScreenSafeguardString
+
+BattleScript_EffectBatonPass::
+	attackcanceler
+	jumpifbattletype BATTLE_TYPE_ARENA, BattleScript_ButItFailed
+	jumpifcommanderactive BS_ATTACKER, BattleScript_ButItFailed
+	jumpifcantswitch SWITCH_IGNORE_ESCAPE_PREVENTION | BS_ATTACKER, BattleScript_ButItFailed
+	attackanimation
+	waitanimation
+	returntoball BS_ATTACKER, FALSE
 	switchoutabilities BS_ATTACKER
 	openpartyscreen BS_ATTACKER, BattleScript_ButItFailed
 	waitstate
@@ -2700,7 +2775,7 @@ BattleScript_FaintedMonTryChoose:
 	printstring STRINGID_RETURNMON
 	switchoutabilities BS_ATTACKER
 	waitstate
-	returntoball BS_ATTACKER, NO_FORM_CHANGE, PLAY_ANIM
+	returnatktoball
 	waitstate
 	drawpartystatussummary BS_ATTACKER
 	getswitchedmondata BS_ATTACKER
@@ -2807,7 +2882,7 @@ BattleScript_RivalBattleLost::
 	jumpifhasnohp BS_ATTACKER, BattleScript_RivalBattleLostSkipMonRecall
 	printstring STRINGID_TRAINER1MON1COMEBACK
 	waitmessage B_WAIT_TIME_LONG
-	returntoball BS_ATTACKER, NO_FORM_CHANGE, PLAY_ANIM
+	returnatktoball
 	waitstate
 BattleScript_RivalBattleLostSkipMonRecall::
 	trainerslidein BS_ATTACKER
@@ -2853,9 +2928,9 @@ BattleScript_CheckDomeDrew::
 	jumpifbyte CMP_EQUAL, gBattleOutcome, B_OUTCOME_DREW, BattleScript_LocalBattleLostEnd_
 BattleScript_LocalBattleLostPrintTrainersWinText::
 	jumpifnotbattletype BATTLE_TYPE_TRAINER, BattleScript_LocalBattleLostPrintWhiteOut
-	returntoball BS_OPPONENT1, NO_FORM_CHANGE, PLAY_ANIM
+	returnopponentmon1toball
 	waitstate
-	returntoball BS_OPPONENT2, NO_FORM_CHANGE, PLAY_ANIM
+	returnopponentmon2toball
 	waitstate
 	trainerslidein BS_OPPONENT1
 	waitstate
@@ -2872,9 +2947,9 @@ BattleScript_LocalBattleLostEnd_::
 	end
 
 BattleScript_FrontierLinkBattleLost::
-	returntoball BS_OPPONENT1, NO_FORM_CHANGE, PLAY_ANIM
+	returnopponentmon1toball
 	waitstate
-	returntoball BS_OPPONENT2, NO_FORM_CHANGE, PLAY_ANIM
+	returnopponentmon2toball
 	waitstate
 	trainerslidein BS_OPPONENT1
 	waitstate
@@ -2989,7 +3064,7 @@ BattleScript_ActionSwitch::
 BattleScript_DoSwitchOut::
 	undodynamax BS_ATTACKER
 	waitstate
-	returntoball BS_ATTACKER, NO_FORM_CHANGE, PLAY_ANIM
+	returnatktoball
 	waitstate
 	switchoutabilities BS_ATTACKER
 	drawpartystatussummary BS_ATTACKER
@@ -3314,7 +3389,7 @@ BattleScript_RoarSuccessRet:
 	attackanimation
 	waitanimation
 BattleScript_RoarSuccessRet_Ret:
-	returntoball BS_TARGET, NO_FORM_CHANGE, SKIP_ANIM
+	returntoball BS_TARGET, FALSE
 	waitstate
 	switchoutabilities BS_TARGET
 	return
@@ -4466,7 +4541,7 @@ BattleScript_EmergencyExit::
 	return
 
 BattleScript_SwitchOutEffects::
-	returntoball BS_SCRIPTING, NO_FORM_CHANGE, SKIP_ANIM
+	returntoball BS_SCRIPTING, FALSE
 	switchoutabilities BS_SCRIPTING
 	return
 
@@ -5816,7 +5891,7 @@ BattleScript_EjectItemActivates::
 	removeitem BS_SCRIPTING
 	undodynamax BS_SCRIPTING
 	makeinvisible BS_SCRIPTING
-	returntoball BS_SCRIPTING, NO_FORM_CHANGE, PLAY_ANIM
+	returntoball BS_SCRIPTING, FALSE
 	switchoutabilities BS_SCRIPTING
 	return
 
@@ -6136,9 +6211,9 @@ BattleScript_DynamaxBegins_GigantamaxString_01:
 	printstring STRINGID_TIMETOGIGANTAMAX
 	waitmessage B_WAIT_TIME_MED
 BattleScript_DynamaxBegins_SwitchIn:
-	returntoball BS_SCRIPTING, CHANGING_FORM, PLAY_ANIM
+	returnatktoball
 	pause B_WAIT_TIME_SHORT
-	returntoball BS_SCRIPTING, CHANGING_FORM, SKIP_ANIM
+	returntoball BS_SCRIPTING, TRUE
 	switchinanim BS_SCRIPTING, TRUE, TRUE
 	updatedynamax
 	playanimation BS_SCRIPTING, B_ANIM_DYNAMAX_GROWTH

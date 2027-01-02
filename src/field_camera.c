@@ -475,14 +475,13 @@ void CameraUpdate(void)
 
     if (deltaX != 0 || deltaY != 0)
     {
-        bool8 crossedConnection = CameraMove(deltaX, deltaY);
+        CameraMove(deltaX, deltaY);
         UpdateObjectEventsForCameraUpdate(deltaX, deltaY);
         RotatingGatePuzzleCameraUpdate(deltaX, deltaY);
         SetBerryTreesSeen();
         AddCameraTileOffset(&sFieldCameraOffset, deltaX * 2, deltaY * 2);
         RedrawMapSlicesForCameraUpdate(&sFieldCameraOffset, deltaX * 2, deltaY * 2);
-        if (crossedConnection)
-            TryDespawnOWEsCrossingMapConnection();
+        TryDespawnOWEsCrossingMapConnection();
     }
 
     AddCameraPixelOffset(&sFieldCameraOffset, movementSpeedX, movementSpeedY);

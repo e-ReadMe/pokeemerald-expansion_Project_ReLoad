@@ -411,6 +411,7 @@ static void Cmd_playanimation_var(void);
 static void Cmd_jumpfifsemiinvulnerable(void);
 static void Cmd_trainerslidein(void);
 static void Cmd_moveend(void);
+static void Cmd_returnatktoball(void);
 static void Cmd_getswitchedmondata(void);
 static void Cmd_switchindataupdate(void);
 static void Cmd_switchinanim(void);
@@ -623,6 +624,7 @@ void (*const gBattleScriptingCommandsTable[])(void) =
     [B_SCR_OP_JUMPFIFSEMIINVULNERABLE]               = Cmd_jumpfifsemiinvulnerable,
     [B_SCR_OP_TRAINERSLIDEIN]                        = Cmd_trainerslidein,
     [B_SCR_OP_MOVEEND]                               = Cmd_moveend,
+    [B_SCR_OP_RETURNATKTOBALL]                       = Cmd_returnatktoball,
     [B_SCR_OP_GETSWITCHEDMONDATA]                    = Cmd_getswitchedmondata,
     [B_SCR_OP_SWITCHINDATAUPDATE]                    = Cmd_switchindataupdate,
     [B_SCR_OP_SWITCHINANIM]                          = Cmd_switchinanim,
@@ -808,63 +810,6 @@ void (*const gBattleScriptingCommandsTable[])(void) =
     [B_SCR_OP_UNUSED_40]                             = Cmd_dummy,
     [B_SCR_OP_UNUSED_41]                             = Cmd_dummy,
     [B_SCR_OP_UNUSED_42]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_43]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_44]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_45]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_46]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_47]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_48]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_49]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_50]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_51]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_52]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_53]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_54]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_55]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_56]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_57]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_58]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_59]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_60]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_61]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_62]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_63]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_64]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_65]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_66]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_67]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_68]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_69]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_70]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_71]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_72]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_73]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_74]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_75]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_76]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_77]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_78]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_79]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_80]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_81]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_82]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_83]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_84]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_85]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_86]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_87]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_88]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_89]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_90]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_91]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_92]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_93]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_94]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_95]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_96]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_97]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_98]                             = Cmd_dummy,
-
     [B_SCR_OP_CALLNATIVE]                            = Cmd_callnative,
 };
 
@@ -3219,7 +3164,19 @@ static void Cmd_moveend(void)
         gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
-static bool32 IsValidSwitchIn(enum BattleTrainer trainer, enum PartySlot index)
+static void Cmd_returnatktoball(void)
+{
+    CMD_ARGS();
+
+    if (!(gHitMarker & HITMARKER_FAINTED(gBattlerAttacker)))
+    {
+        BtlController_EmitReturnMonToBall(gBattlerAttacker, B_COMM_TO_CONTROLLER, FALSE);
+        MarkBattlerForControllerExec(gBattlerAttacker);
+    }
+    gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
+static bool32 IsValidSwitchIn(enum BattleTrainer trainer, u32 index)
 {
     if (index >= PARTY_SIZE)
         return FALSE;
@@ -3811,22 +3768,15 @@ static void Cmd_endlinkbattle(void)
 
 static void Cmd_returntoball(void)
 {
-    CMD_ARGS(u8 battler, u8 changingForm, u8 skipAnim);
+    CMD_ARGS(u8 battler, bool8 changingForm);
 
     enum BattlerId battler = GetBattlerForBattleScript(cmd->battler);
+    BtlController_EmitReturnMonToBall(battler, B_COMM_TO_CONTROLLER, TRUE);
+    MarkBattlerForControllerExec(battler);
 
-    bool32 isBattlerFainted = gHitMarker & HITMARKER_FAINTED(battler);
-    bool32 shouldReturnToBall = cmd->skipAnim ? TRUE : !isBattlerFainted;
-
-    if (shouldReturnToBall && battler < gBattlersCount) // Can be called with battler = 3 in single battle
-    {
-        BtlController_EmitReturnMonToBall(battler, B_COMM_TO_CONTROLLER, cmd->skipAnim);
-        MarkBattlerForControllerExec(battler);
-
-        // Don't always execute a form change here otherwise we can stomp gigantamax
-        if (!cmd->changingForm)
-            TryBattleFormChange(battler, FORM_CHANGE_BATTLE_SWITCH_OUT, GetBattlerAbility(battler));
-    }
+    // Don't always execute a form change here otherwise we can stomp gigantamax
+    if (!cmd->changingForm)
+        TryBattleFormChange(battler, FORM_CHANGE_BATTLE_SWITCH_OUT, GetBattlerAbility(battler));
 
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
@@ -8770,7 +8720,7 @@ static void Cmd_setnonvolatilestatus(void)
         SetNonVolatileStatus(gBattlerAttacker, gBattlerTarget, GetMoveNonVolatileStatus(gCurrentMove), cmd->nextInstr, TRIGGER_ON_MOVE);
         break;
     case TRIGGER_ON_PROTECT:
-        SetNonVolatileStatus(gBattleScripting.battler, gBattlerAttacker, gBattleScripting.moveEffect, cmd->nextInstr, TRIGGER_ON_PROTECT);
+        SetNonVolatileStatus(gBattlerTarget, gBattlerAttacker, gBattleScripting.moveEffect, cmd->nextInstr, TRIGGER_ON_PROTECT);
         break;
     }
 }
@@ -10752,6 +10702,35 @@ void BS_WaitCry(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
+#define opponentFirstBattler 1
+#define opponentSecondBattler 3
+void BS_ReturnOpponentMon1ToBall(void)
+{
+    NATIVE_ARGS();
+    if (IsBattlerAlive(opponentFirstBattler))
+    {
+        BtlController_EmitReturnMonToBall(opponentFirstBattler, B_COMM_TO_CONTROLLER, FALSE);
+        MarkBattlerForControllerExec(opponentFirstBattler);
+    }
+    gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
+void BS_ReturnOpponentMon2ToBall(void)
+{
+    NATIVE_ARGS();
+    if (gBattlersCount > opponentSecondBattler)
+    {
+        if (IsBattlerAlive(opponentSecondBattler))
+        {
+            BtlController_EmitReturnMonToBall(opponentSecondBattler, B_COMM_TO_CONTROLLER, FALSE);
+            MarkBattlerForControllerExec(opponentSecondBattler);
+        }
+    }
+    gBattlescriptCurrInstr = cmd->nextInstr;
+}
+#undef opponentFirstBattler
+#undef opponentSecondBattler
+
 void BS_VolumeDown(void)
 {
     NATIVE_ARGS();
@@ -12088,15 +12067,18 @@ void BS_TryAdrenalineOrb(void)
     enum BattlerId battler = gBattleScripting.battler;
     enum HoldEffect holdEffect = GetBattlerHoldEffect(battler);
 
-    gBattlescriptCurrInstr = cmd->nextInstr;
-
     if (gBattleStruct->intimidateActivated
-     && !gBattleStruct->adrenalineOrbActivated // removing this causes the activation to loop
+     && !gBattleStruct->adrenalineOrbActivated // there might be a better way to solve this
      && holdEffect == HOLD_EFFECT_ADRENALINE_ORB)
     {
         gBattleStruct->adrenalineOrbActivated = TRUE;
         SetStatChange2(battler, STAT_SPEED, 1);
-        BattleScriptCall(BattleScript_AdrenalineOrbActivates);
+        BattleScriptPush(cmd->nextInstr);
+        gBattlescriptCurrInstr = BattleScript_AdrenalineOrbActivates;
+    }
+    else
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
     }
 }
 

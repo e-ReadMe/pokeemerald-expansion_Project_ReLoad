@@ -2593,9 +2593,9 @@ static void Mugshots_CreateTrainerPics(struct Task *task)
     {
         struct Coords16 mugshotCoordsB = GetTrainerFrontPicMugshotCoords(trainerBPicId);
         task->tOpponentSpriteBId = CreateTrainerSprite(trainerBPicId,
-                                                    mugshotCoordsB.x - 128,
+                                                    mugshotCoordsB.x - 240,
                                                     mugshotCoordsB.y + 42,
-                                                    1, NULL);
+                                                    0, NULL);
         opponentSpriteB = &gSprites[task->tOpponentSpriteBId];
         opponentSpriteB->callback = SpriteCB_MugshotTrainerPicPartner;
         opponentSpriteB->oam.affineMode = ST_OAM_AFFINE_DOUBLE;
@@ -2616,9 +2616,9 @@ static void Mugshots_CreateTrainerPics(struct Task *task)
     if (gPartnerTrainerId != TRAINER_PARTNER(PARTNER_NONE) && gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER)
     {
         task->tPartnerSpriteId = CreateTrainerSprite(partnerPicId,
-                                                DISPLAY_WIDTH + 128,
+                                                DISPLAY_WIDTH + 240,
                                                 106,
-                                                1, NULL);
+                                                0, NULL);
         partnerSprite = &gSprites[task->tPartnerSpriteId];
         partnerSprite->callback = SpriteCB_MugshotTrainerPicPartner;
         partnerSprite->oam.affineMode = ST_OAM_AFFINE_DOUBLE;

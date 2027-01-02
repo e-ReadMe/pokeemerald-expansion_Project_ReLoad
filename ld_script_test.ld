@@ -85,7 +85,6 @@ SECTIONS {
     ALIGN(4)
     {
     data/*.o(script_data);
-    test/*.o(script_data);
     } > ROM =0
 
     lib_text :

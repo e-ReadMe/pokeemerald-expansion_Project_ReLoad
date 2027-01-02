@@ -43,8 +43,17 @@ void CB2_EndSpecialTrainerBattle(void)
     case SPECIAL_BATTLE_EREADER:
         CopyEReaderTrainerFarewellMessage();
         break;
-    default:
-        errorf("Unknown special battle type %d", gBattleScripting.specialTrainerBattleType);
+    case SPECIAL_BATTLE_MULTI:
+        if (!AreMultiPartiesFullTeams())
+        {
+            for (i = 0; i < 3; i++)
+            {
+                if (GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES))
+                    gSaveBlock1Ptr->playerParty[i] = gParties[B_TRAINER_PLAYER][i];
+            }
+        }
+        gSpecialVar_Result = gBattleOutcome;
+        break;
     }
 
     SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
@@ -89,6 +98,7 @@ void DoSpecialTrainerBattle(void)
         BattleTransition_StartOnField(GetSpecialBattleTransition(B_TRANSITION_GROUP_E_READER));
     #endif //FREE_BATTLE_TOWER_E_READER
         break;
+    case SPECIAL_BATTLE_MULTI:
     default:
         errorf("Unknown special battle type %d", gSpecialVar_0x8004);
     }

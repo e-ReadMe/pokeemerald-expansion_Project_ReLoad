@@ -31,7 +31,6 @@
 #include "metatile_behavior.h"
 #include "mirage_tower.h"
 #include "palette.h"
-#include "party_menu.h"
 #include "random.h"
 #include "safari_zone.h"
 #include "script.h"
@@ -95,7 +94,6 @@ static const u8 *GetIntroSpeechOfApproachingTrainer(void);
 static const u8 *GetTrainerCantBattleSpeech(void);
 static void CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum);
 static void DoTrainerBattle(void);
-static void CB2_EndMultiBattle(void);
 
 EWRAM_DATA TrainerBattleParameter gTrainerBattleParameter = {0};
 EWRAM_DATA u16 gPartnerTrainerId = 0;
@@ -369,19 +367,30 @@ void BattleSetup_StartDoubleWildBattle(void)
     DoStandardWildBattle(TRUE);
 }
 
-void BattleSetup_StartMultiBattle(struct ScriptContext *ctx)
+void BattleSetup_StartMultiBattle(void)
 {
-    enum MultiBattleType multiType = ScriptReadByte(ctx);
-    gBattleTypeFlags = BATTLE_TYPE_DOUBLE | BATTLE_TYPE_MULTI | BATTLE_TYPE_INGAME_PARTNER;
+    gBattleScripting.specialTrainerBattleType = SPECIAL_BATTLE_MULTI;
+    gMain.savedCallback = CB2_EndSpecialTrainerBattle;
 
-    if (gSelectedOrderFromParty[0])
+    if (gSpecialVar_0x8005 & MULTI_BATTLE_2_VS_WILD) // Player + AI against wild mon
     {
-        SavePlayerParty();
-        ReducePlayerPartyToSelectedMons();
+        gBattleTypeFlags = BATTLE_TYPE_DOUBLE | BATTLE_TYPE_MULTI | BATTLE_TYPE_INGAME_PARTNER;
     }
-    FillPartnerParty(gPartnerTrainerId);
+    else if (gSpecialVar_0x8005 & MULTI_BATTLE_2_VS_1) // Player + AI against one trainer
+    {
+        TRAINER_BATTLE_PARAM.opponentB = 0xFFFF;
+        gBattleTypeFlags = BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE | BATTLE_TYPE_MULTI | BATTLE_TYPE_INGAME_PARTNER;
+    }
+    else // MULTI_BATTLE_2_VS_2
+    {
+        gBattleTypeFlags = BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE | BATTLE_TYPE_TWO_OPPONENTS | BATTLE_TYPE_MULTI | BATTLE_TYPE_INGAME_PARTNER;
+    }
 
-    if (multiType == MULTI_BATTLE_2_VS_WILD)
+    FillPartnerParty(gPartnerTrainerId);
+    if (gSpecialVar_0x8005 & MULTI_BATTLE_CHOOSE_MONS) // Skip mons restoring(done in the script)
+        gBattleScripting.specialTrainerBattleType = 0xFF;
+
+    if (gSpecialVar_0x8005 & MULTI_BATTLE_2_VS_WILD)
     {
         CreateBattleStartTask(GetWildBattleTransition(), 0);
         IncrementGameStat(GAME_STAT_TOTAL_BATTLES);
@@ -391,30 +400,8 @@ void BattleSetup_StartMultiBattle(struct ScriptContext *ctx)
     }
     else
     {
-        gBattleTypeFlags |= BATTLE_TYPE_TRAINER;
-        if (multiType == MULTI_BATTLE_2_VS_2)
-            gBattleTypeFlags |= BATTLE_TYPE_TWO_OPPONENTS;
-        else
-            TRAINER_BATTLE_PARAM.opponentB = 0xFFFF;
         DoTrainerBattle();
     }
-
-    gMain.savedCallback = CB2_EndMultiBattle;
-}
-
-static void CB2_EndMultiBattle(void)
-{
-    if (gSelectedOrderFromParty[0])
-    {
-        for (u32 i = 0; i < PARTY_SIZE; i++)
-        {
-            if (gSelectedOrderFromParty[i])
-                SavePlayerPartyMon(gSelectedOrderFromParty[i] - 1, &gParties[B_TRAINER_PLAYER][i]);
-        }
-        LoadPlayerParty();
-        ClearSelectedPartyOrder();
-    }
-    SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
 }
 
 

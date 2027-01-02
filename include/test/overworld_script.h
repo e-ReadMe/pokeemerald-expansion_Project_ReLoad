@@ -29,18 +29,14 @@
 #define OVERWORLD_SCRIPT(...) \
     ({ \
         const u8 *_script; \
-        asm("ldr %0, =2f\n" \
+        asm("mov %0, pc\n" \
             "b 1f\n" \
-            ".pool\n" \
-            ".section script_data, \"a\", %%progbits\n" \
-            "2:\n" \
-            STR(__VA_ARGS__) "\n" \
-            "end\n" \
+            STR(__VA_ARGS__) \
             "\n" \
-            ".previous\n" \
+            "end\n" \
             ".balign 2\n" \
             "1:\n" \
-        : "=l" (_script)); \
+        : "=r" (_script)); \
         _script; \
     })
 
